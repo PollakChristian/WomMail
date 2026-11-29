@@ -19,4 +19,5 @@ Verwendete Fremdbibliotheken (eigene Lizenzen, unverändert eingebunden):
   - MailKit / MimeKit (MIT-Lizenz)               https://github.com/jstedfast/MailKit
   - Microsoft Authentication Library (MIT-Lizenz) https://github.com/AzureAD/microsoft-authentication-library-for-dotnet
   - Microsoft Edge WebView2 SDK (Microsoft-Lizenz) https://www.nuget.org/packages/Microsoft.Web.WebView2
+  - PDFsharp (MIT-Lizenz)                        https://github.com/empira/PDFsharp
   - .NET Runtime (MIT-Lizenz)                    https://github.com/dotnet/runtime

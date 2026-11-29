@@ -2,6 +2,17 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.1.0**
+
+## Neu in Version 1.1.0
+
+- **E-Mails als PDF speichern** – über den Knopf **„Als PDF“** oder `Strg+P`
+- **Anhänge nach Wahl:** in die PDF einbetten (alles in einer Datei), separat in einem Ordner neben der PDF ablegen oder weglassen – WomMail merkt sich die Wahl
+- PDF im A4-Format mit Kopfbereich (Betreff, Von, An, Cc, Datum, Liste der Anhänge)
+- Bebilderte Anleitung um den PDF-Export ergänzt
+
+Ältere Versionen und Änderungen: siehe [Releases](../../releases).
+
 ## Was es kann
 
 **E-Mail**
@@ -26,9 +37,33 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
    - `WomMail-Setup-x64.exe` – normale PCs (Intel/AMD)
    - `WomMail-Setup-arm64.exe` – ARM-Geräte (Snapdragon, Parallels auf dem Mac)
 2. Setup starten und den Anweisungen folgen. Erscheint „Der Computer wurde durch Windows geschützt“, auf **Weitere Informationen → Trotzdem ausführen** klicken (das Programm ist noch nicht digital signiert).
-3. Deinstallieren über *Einstellungen → Apps* oder `Deinstallieren.exe` im Programmordner.
+3. Fertig – WomMail steht im Startmenü (und auf Wunsch auf dem Desktop), die Anleitung unter „WomMail – Anleitung“.
+
+Das Setup installiert ohne Administratorrechte nur für den angemeldeten Benutzer nach `%LOCALAPPDATA%\Programs\WomMail` und trägt WomMail unter *Einstellungen → Apps* ein.
+
+**Aktualisieren:** Einfach das Setup der neuen Version starten. Es erkennt die vorhandene Installation und ersetzt nur das Programm – Konten, Einstellungen und Aufgaben bleiben erhalten.
+
+**Deinstallieren:** *Einstellungen → Apps → WomMail → Deinstallieren* (oder `Deinstallieren.exe` im Programmordner). Persönliche Daten werden nur gelöscht, wenn man das Häkchen „Auch meine persönlichen Daten löschen“ setzt.
 
 Eine bebilderte Anleitung (`Anleitung.pdf`) liegt jedem Release bei. Es ist keine .NET-Installation nötig. Die Anzeige von HTML-E-Mails nutzt die in Windows 10/11 enthaltene „Microsoft Edge WebView2“-Laufzeit; fehlt sie, zeigt WomMail die E-Mails als reinen Text.
+
+## E-Mail als PDF speichern
+
+E-Mail öffnen → **Als PDF** (oder `Strg+P`) → Ordner und Dateinamen wählen. Vorgeschlagen wird `Datum Betreff.pdf`, z. B. `2026-11-29 Ihre Jahresabrechnung.pdf`.
+
+Hat die E-Mail Anhänge, fragt WomMail vorher, was damit passieren soll:
+
+| Auswahl | Ergebnis |
+|---|---|
+| **In der E-Mail belassen** | Eine PDF-Datei, in die die Anhänge eingebettet sind. Im PDF-Programm (Edge, Adobe Reader …) über die Büroklammer bzw. „Anlagen“ öffnen – ideal zum Archivieren. |
+| **Separat ablegen** | PDF plus Ordner `… – Anhänge` daneben mit den Anhängen als normale Dateien. |
+| **Nicht speichern** | Nur die E-Mail als PDF; die Namen der Anhänge stehen darin. |
+
+Gut zu wissen:
+- Die PDF enthält oben Betreff, Absender, Empfänger, Datum und die Liste der Anhänge, darunter den vollständigen Text (A4).
+- In der E-Mail enthaltene Bilder kommen mit. Blockierte Bilder aus dem Internet fehlen auch in der PDF – vorher auf **Bilder laden** klicken, wenn sie mit sollen.
+- Lässt sich ein Anhang einmal nicht einbetten, speichert WomMail die PDF trotzdem und legt die Anhänge in den Ordner daneben.
+- Benötigt die Windows-Komponente „Microsoft Edge WebView2“ (in Windows 10/11 enthalten).
 
 ## IMAP-Konto einrichten
 
@@ -61,7 +96,8 @@ Microsoft erlaubt bei Outlook.com und Microsoft 365 keine Anmeldung mit Passwort
 
 | Was | Ort |
 |---|---|
-| Einstellungen, Konten (Passwörter mit Windows-DPAPI verschlüsselt) | `%APPDATA%\WomMail\settings.json` |
+| Programm | `%LOCALAPPDATA%\Programs\WomMail` |
+| Einstellungen, Konten (Passwörter mit Windows-DPAPI verschlüsselt), PDF-Voreinstellungen | `%APPDATA%\WomMail\settings.json` |
 | Aufgaben | `%APPDATA%\WomMail\tasks.json` |
 | Microsoft-Anmeldung (verschlüsselt) | `%APPDATA%\WomMail\msal.cache` |
 | Zwischenspeicher der E-Mail-Ansicht | `%LOCALAPPDATA%\WomMail` |
@@ -79,8 +115,8 @@ Benötigt das .NET 8 SDK (läuft auch auf dem Mac):
 Ergebnis: `dist/WomMail-Setup-x64.exe`, `dist/WomMail-Setup-arm64.exe`, `dist/Anleitung.html/.pdf` und `dist/WomMail-Paket.zip` (eigenständig, keine .NET-Installation auf dem Ziel-PC nötig).
 
 Projektaufbau:
-- `src/` – WPF-Anwendung (.NET 8) mit MailKit (IMAP/SMTP), MSAL (Microsoft-Anmeldung) und WebView2
-- `setup/` – Installations- und Deinstallationsprogramm
+- `src/` – WPF-Anwendung (.NET 8) mit MailKit (IMAP/SMTP), MSAL (Microsoft-Anmeldung), WebView2 (Anzeige und PDF-Druck) und PDFsharp (Anhänge in PDF einbetten)
+- `setup/` – Installations- und Deinstallationsprogramm (.NET Framework 4.8, in Windows enthalten)
 - `installer/` – Quelle der bebilderten Anleitung
 
 ## Lizenz
