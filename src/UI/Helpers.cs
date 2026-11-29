@@ -82,13 +82,51 @@ public class AttachmentEntry
     public void SaveTo(string file)
     {
         using var fs = File.Create(file);
-        if (Entity is MimePart p) p.Content?.DecodeTo(fs);
-        else if (Entity is MessagePart mp) mp.Message?.WriteTo(fs);
+        WriteTo(fs);
+    }
+
+    public void WriteTo(Stream target)
+    {
+        if (Entity is MimePart p) p.Content?.DecodeTo(target);
+        else if (Entity is MessagePart mp) mp.Message?.WriteTo(target);
+        else if (Path != null) { using var src = File.OpenRead(Path); src.CopyTo(target); }
+    }
+}
+
+public static class FileNames
+{
+    /// <summary>Macht aus beliebigem Text einen gültigen, nicht zu langen Dateinamen.</summary>
+    public static string Safe(string? text, int max = 80)
+    {
+        var s = string.IsNullOrWhiteSpace(text) ? "E-Mail" : text.Trim();
+        foreach (var ch in System.IO.Path.GetInvalidFileNameChars()) s = s.Replace(ch, '_');
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " ").Trim(' ', '.');
+        if (s.Length > max) s = s[..max].TrimEnd(' ', '.');
+        return s.Length == 0 ? "E-Mail" : s;
+    }
+
+    /// <summary>Hängt " (2)", " (3)" … an, falls der Name schon vergeben ist.</summary>
+    public static string Unique(string name, Func<string, bool> taken)
+    {
+        if (!taken(name)) return name;
+        var stem = System.IO.Path.GetFileNameWithoutExtension(name);
+        var ext = System.IO.Path.GetExtension(name);
+        for (var i = 2; ; i++)
+        {
+            var candidate = $"{stem} ({i}){ext}";
+            if (!taken(candidate)) return candidate;
+        }
     }
 }
 
 public static class Shell
 {
+    /// <summary>Öffnet eine von WomMail selbst erzeugte Datei (z. B. die gespeicherte PDF).</summary>
+    public static void OpenFile(string file)
+    {
+        try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); } catch { }
+    }
+
     /// <summary>Öffnet nur Web-Links im Standardbrowser.</summary>
     public static void OpenUrl(string url)
     {

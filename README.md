@@ -9,6 +9,7 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 - Ordner anzeigen, E-Mails lesen, suchen, als gelesen/ungelesen markieren, löschen (in den Papierkorb)
 - Neue E-Mail, Antworten, Allen antworten, Weiterleiten – mit Dateianhängen und Signatur
 - Anhänge speichern
+- **E-Mail als PDF speichern** – Anhänge wahlweise in die PDF einbetten, separat in einen Ordner daneben ablegen oder weglassen
 - Externe Bilder werden zum Schutz der Privatsphäre blockiert (Lesebestätigungen per Zählpixel), Skripte in E-Mails sind immer aus
 - Automatische Prüfung auf neue E-Mails (einstellbar)
 
@@ -17,7 +18,7 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 - Fälligkeitsdatum, Stern für „wichtig“, Notizen
 - **„Als Aufgabe“**: aus einer E-Mail mit einem Klick eine Aufgabe machen
 
-**Tastenkürzel:** `Strg+N` neue E-Mail · `Strg+R` antworten · `F5` aktualisieren · `Entf` löschen · `Strg+Enter` senden · `Strg+T` neue Aufgabe
+**Tastenkürzel:** `Strg+N` neue E-Mail · `Strg+R` antworten · `F5` aktualisieren · `Entf` löschen · `Strg+Enter` senden · `Strg+T` neue Aufgabe · `Strg+P` als PDF speichern
 
 ## Installation
 

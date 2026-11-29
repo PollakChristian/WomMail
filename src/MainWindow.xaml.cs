@@ -393,21 +393,150 @@ public partial class MainWindow : Window
             if (_webFailed) return;
         }
 
-        string body;
-        if (m.HtmlBody != null) body = InlineCid(m, m.HtmlBody);
-        else
-        {
-            var enc = WebUtility.HtmlEncode(m.TextBody ?? "");
-            enc = Regex.Replace(enc, @"(https?://[^\s<>""]+)", "<a href=\"$1\">$1</a>");
-            body = "<div style='white-space:pre-wrap'>" + enc + "</div>";
-        }
-
+        var body = BodyHtml(m);
         var allowRemote = Storage.Settings.LoadRemoteImages || _allowRemoteOnce;
         RemoteBanner.Visibility = !allowRemote && RemoteRx.IsMatch(body) ? Visibility.Visible : Visibility.Collapsed;
 
         var doc = WrapHtml(body, allowRemote);
         if (_webReady) NavigateHtml(doc);
         else _pendingHtml = doc;
+    }
+
+    static string BodyHtml(MimeMessage m)
+    {
+        if (m.HtmlBody != null) return InlineCid(m, m.HtmlBody);
+        var enc = WebUtility.HtmlEncode(m.TextBody ?? "");
+        enc = Regex.Replace(enc, @"(https?://[^\s<>""]+)", "<a href=\"$1\">$1</a>");
+        return "<div style='white-space:pre-wrap'>" + enc + "</div>";
+    }
+
+    // =====================================================================  Als PDF speichern
+
+    bool _pdfBusy;
+
+    async void SavePdf_Click(object sender, RoutedEventArgs e) => await SavePdfAsync();
+
+    async Task SavePdfAsync()
+    {
+        if (_msg is not { } m || _pdfBusy) return;
+        if (!_webReady)
+        {
+            ShowToast(_webFailed
+                ? "Für den PDF-Export wird die Windows-Komponente „Microsoft Edge WebView2“ benötigt."
+                : "Die Ansicht wird noch vorbereitet – bitte gleich noch einmal versuchen.", true);
+            return;
+        }
+
+        var s = Storage.Settings;
+        var atts = m.Attachments.Select(AttachmentEntry.FromEntity).ToList();
+        var mode = PdfAttachmentMode.None;
+        var openAfter = s.OpenPdfAfterSave;
+        if (atts.Count > 0)
+        {
+            var dlg = new PdfExportWindow(m.Subject, atts, s.PdfAttachments, s.OpenPdfAfterSave) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+            mode = dlg.Mode;
+            openAfter = dlg.OpenAfterSave;
+            s.PdfAttachments = mode;
+        }
+
+        var folder = Directory.Exists(s.LastPdfFolder) ? s.LastPdfFolder
+            : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var save = new SaveFileDialog
+        {
+            Title = "E-Mail als PDF speichern",
+            FileName = PdfExport.DefaultFileName(m),
+            InitialDirectory = folder,
+            Filter = "PDF-Dokument (*.pdf)|*.pdf",
+            DefaultExt = ".pdf",
+            AddExtension = true
+        };
+        if (save.ShowDialog(this) != true) return;
+        var pdfPath = save.FileName;
+        var attFolder = PdfExport.AttachmentFolderFor(pdfPath);
+
+        s.LastPdfFolder = Path.GetDirectoryName(pdfPath);
+        s.OpenPdfAfterSave = openAfter;
+        try { Storage.SaveSettings(); } catch { }
+
+        _pdfBusy = true;
+        ListBusy.Visibility = Visibility.Visible;
+        var tmp = Path.Combine(Storage.LocalDir, $"export-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            Directory.CreateDirectory(Storage.LocalDir);
+            var allowRemote = s.LoadRemoteImages || _allowRemoteOnce;
+            var header = PdfExport.Header(m, atts, mode, Path.GetFileName(attFolder));
+            var ok = await PrintHtmlToPdfAsync(WrapHtml(header + BodyHtml(m), allowRemote), tmp);
+            if (!ok || !File.Exists(tmp)) throw new IOException("Die PDF konnte nicht erzeugt werden.");
+
+            var title = string.IsNullOrWhiteSpace(m.Subject) ? null : m.Subject;
+            var note = "";
+            switch (mode)
+            {
+                case PdfAttachmentMode.Embed:
+                    try
+                    {
+                        await Task.Run(() => PdfExport.Embed(tmp, pdfPath, atts, title));
+                    }
+                    catch
+                    {
+                        // Notlösung: PDF ohne eingebettete Anhänge, Anhänge daneben ablegen
+                        File.Copy(tmp, pdfPath, true);
+                        await Task.Run(() => PdfExport.SaveSeparately(attFolder, atts));
+                        note = " Die Anhänge konnten nicht eingebettet werden und liegen im Ordner daneben.";
+                    }
+                    break;
+                case PdfAttachmentMode.Separate:
+                    File.Copy(tmp, pdfPath, true);
+                    await Task.Run(() => PdfExport.SaveSeparately(attFolder, atts));
+                    note = $" Anhänge im Ordner „{Path.GetFileName(attFolder)}“.";
+                    break;
+                default:
+                    await Task.Run(() => PdfExport.Embed(tmp, pdfPath, Array.Empty<AttachmentEntry>(), title));
+                    break;
+            }
+
+            ShowToast($"PDF gespeichert: {Path.GetFileName(pdfPath)}.{note}", false, "");
+            if (openAfter) Shell.OpenFile(pdfPath);
+        }
+        catch (Exception ex)
+        {
+            ShowToast("PDF konnte nicht gespeichert werden: " + ex.Message, true);
+        }
+        finally
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            _pdfBusy = false;
+            ListBusy.Visibility = Visibility.Collapsed;
+            if (_msg != null) RenderBody(_msg); // normale Ansicht wiederherstellen
+        }
+    }
+
+    /// <summary>Lädt das HTML in die Ansicht und druckt es mit Edge in eine PDF (A4).</summary>
+    async Task<bool> PrintHtmlToPdfAsync(string html, string path)
+    {
+        var core = Web.CoreWebView2;
+        var loaded = new TaskCompletionSource<bool>();
+        void Done(object? _, CoreWebView2NavigationCompletedEventArgs e) => loaded.TrySetResult(e.IsSuccess);
+        core.NavigationCompleted += Done;
+        try
+        {
+            NavigateHtml(html);
+            if (await Task.WhenAny(loaded.Task, Task.Delay(20000)) != loaded.Task || !loaded.Task.Result) return false;
+            await Task.Delay(150); // Bilder fertig zeichnen lassen
+
+            var ps = core.Environment.CreatePrintSettings();
+            ps.Orientation = CoreWebView2PrintOrientation.Portrait;
+            ps.PageWidth = 8.27;   // A4 in Zoll
+            ps.PageHeight = 11.69;
+            ps.MarginTop = ps.MarginBottom = 0.55;
+            ps.MarginLeft = ps.MarginRight = 0.55;
+            ps.ShouldPrintBackgrounds = true;
+            ps.ShouldPrintHeaderAndFooter = false;
+            return await core.PrintToPdfAsync(path, ps);
+        }
+        finally { core.NavigationCompleted -= Done; }
     }
 
     static string WrapHtml(string body, bool remote)
@@ -765,6 +894,7 @@ public partial class MainWindow : Window
         if (e.Key == Key.F5) { Refresh_Click(sender, e); e.Handled = true; }
         else if (ctrl && e.Key == Key.N) { OpenCompose(ComposeMode.New, null); e.Handled = true; }
         else if (ctrl && e.Key == Key.R && _msg != null && MailView.Visibility == Visibility.Visible) { OpenCompose(ComposeMode.Reply, _msg); e.Handled = true; }
+        else if (ctrl && e.Key == Key.P && _msg != null && MailView.Visibility == Visibility.Visible) { _ = SavePdfAsync(); e.Handled = true; }
         else if (ctrl && e.Key == Key.T && TaskView.Visibility == Visibility.Visible) { NewTaskBox.Focus(); e.Handled = true; }
     }
 

@@ -50,12 +50,18 @@ public class MailAccount
     public MailAccount Clone() => (MailAccount)MemberwiseClone();
 }
 
+/// <summary>Was beim PDF-Export mit den Anhängen passiert.</summary>
+public enum PdfAttachmentMode { Embed, Separate, None }
+
 public class AppSettings
 {
     public List<MailAccount> Accounts { get; set; } = new();
     public string OutlookClientId { get; set; } = "";
     public int RefreshMinutes { get; set; } = 5;
     public bool LoadRemoteImages { get; set; }
+    public PdfAttachmentMode PdfAttachments { get; set; } = PdfAttachmentMode.Embed;
+    public bool OpenPdfAfterSave { get; set; } = true;
+    public string? LastPdfFolder { get; set; }
 }
 
 // ---------------------------------------------------------------- Aufgaben

@@ -350,6 +350,8 @@
                   <Rectangle Width="1" Fill="{StaticResource Line}" Margin="6,6"/>
                   <Button Style="{StaticResource Ghost}" Tag="&#xE9D5;" Content="Als Aufgabe" Click="MailToTask_Click"
                           ToolTip="Aus dieser E-Mail eine Aufgabe machen"/>
+                  <Button Style="{StaticResource Ghost}" Tag="&#xE8A5;" Content="Als PDF" Click="SavePdf_Click"
+                          ToolTip="E-Mail als PDF speichern (Strg+P)"/>
                   <Button Style="{StaticResource Ghost}" Tag="&#xE715;" Content="Ungelesen" Click="ToggleRead_Click" x:Name="ReadToggleBtn"/>
                   <Button Style="{StaticResource Ghost}" Tag="&#xE74D;" Content="Löschen" Click="Delete_Click" Foreground="{StaticResource Danger}"/>
                 </WrapPanel>

@@ -15,7 +15,7 @@
     <ApplicationIcon>..\src\Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RootNamespace>WomMailSetup</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Company>Christian Pollak</Company>
     <Product>WomMail</Product>
     <Copyright>Christian Pollak</Copyright>

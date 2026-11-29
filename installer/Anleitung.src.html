@@ -222,7 +222,7 @@
           <div class="msg"><div class="t"><b>Praxis Dr. Wolf</b><span>12.11.26</span></div><div class="s">Terminerinnerung</div></div>
         </div>
         <div class="read">
-          <div class="bar"><span>↩ Antworten</span><span>↩↩ Allen antworten</span><span>↪ Weiterleiten</span><span>☑ Als Aufgabe</span><span class="del">🗑 Löschen</span></div>
+          <div class="bar"><span>↩ Antworten</span><span>↩↩ Allen antworten</span><span>↪ Weiterleiten</span><span>☑ Als Aufgabe</span><span>📄 Als PDF</span><span class="del">🗑 Löschen</span></div>
           <div class="subj">Grillfest am Samstag</div>
           <div class="from"><div class="av">AB</div><div><b>Anna Becker &lt;anna@beispiel.de&gt;</b><small>An: Sie</small></div></div>
           <div class="body">Hallo zusammen,<br><br>am Samstag ab 17 Uhr wird bei uns gegrillt. Bringt bitte Salat oder Getränke mit – sagt mir kurz Bescheid, wer kommt.<br><br>Liebe Grüße<br>Anna</div>
@@ -254,7 +254,7 @@
   <figure>
     <div class="mock setup">
       <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">WomMail installieren<div class="c"><span>–</span><span>✕</span></div></div>
-      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Installation · Version 1.0.0</span><small>CHRISTIAN POLLAK</small></div></div>
+      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Installation · Version 1.1.0</span><small>CHRISTIAN POLLAK</small></div></div>
       <div class="bodyx">
         <b class="t">Willkommen!</b>
         <p>Dieser Assistent installiert WomMail – Ihr einfaches Programm für E-Mail und Aufgaben. Es dauert nur wenige Sekunden, Administratorrechte sind nicht nötig.</p>
@@ -354,6 +354,7 @@
     <tr><td>↩↩ <b>Allen antworten</b></td><td>Antwort an den Absender und alle anderen Empfänger.</td></tr>
     <tr><td>↪ <b>Weiterleiten</b></td><td>Die E-Mail (mit Anhängen) an jemand anderen schicken.</td></tr>
     <tr><td>☑ <b>Als Aufgabe</b></td><td>Macht aus der E-Mail eine Aufgabe – praktisch für „muss ich noch erledigen“.</td></tr>
+    <tr><td>📄 <b>Als PDF</b></td><td>Speichert die E-Mail als PDF – Anhänge eingebettet, separat oder gar nicht (siehe <a href="#pdf">unten</a>).</td></tr>
     <tr><td>✉ <b>Ungelesen</b></td><td>Markiert die E-Mail wieder als ungelesen.</td></tr>
     <tr><td>🗑 <b>Löschen</b></td><td>Verschiebt die E-Mail in den Papierkorb (auch mit der Taste <kbd>Entf</kbd>).</td></tr>
   </table>
@@ -361,6 +362,36 @@
   <h3>Anhänge</h3>
   <p>Anhänge erscheinen als Knöpfe mit 📎 unter dem Absender. Ein Klick darauf speichert die Datei – Sie wählen, wohin.</p>
   <div class="box danger"><strong>Vorsicht bei unerwarteten Anhängen</strong>Öffnen Sie keine Anhänge von Unbekannten – besonders keine Dateien, die auf <b>.exe, .zip, .js</b> oder <b>.docm</b> enden. Echte Banken, Paketdienste oder Behörden verlangen nie per E-Mail Ihr Passwort.</div>
+
+  <h3 id="pdf">E-Mail als PDF speichern</h3>
+  <p>Wichtige E-Mails – Rechnungen, Verträge, Bestätigungen – können Sie als PDF ablegen, z. B. in Ihrem Dokumente-Ordner. Die PDF enthält Betreff, Absender, Empfänger, Datum und den vollständigen Text.</p>
+  <ol class="steps">
+    <li>E-Mail öffnen und oben auf <span class="ui">📄 Als PDF</span> klicken (oder <kbd>Strg</kbd>+<kbd>P</kbd>).</li>
+    <li>Hat die E-Mail Anhänge, fragt WomMail, was damit passieren soll (siehe unten). WomMail merkt sich Ihre Wahl für das nächste Mal.</li>
+    <li>Ordner und Dateinamen wählen – vorgeschlagen wird z. B. <i>2026-11-29 Ihre Jahresabrechnung.pdf</i> – und auf <span class="ui">Speichern</span> klicken.</li>
+  </ol>
+
+  <figure>
+    <div class="mock" style="max-width:560px;margin:0 auto">
+      <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">Als PDF speichern</div>
+      <div class="form" style="background:#fff">
+        <b style="font-size:14px">Diese E-Mail hat 1 Anhang</b>
+        <div style="margin:6px 0 10px"><span class="f" style="display:inline-block">📎 Jahresabrechnung_2026.pdf  (184 KB)</span></div>
+        <div class="f focus" style="background:var(--soft-a);padding:9px 12px;margin-bottom:6px"><b>◉ In der E-Mail belassen (in die PDF einbetten)</b><br><small style="color:var(--muted)">Alles in einer Datei. Die Anhänge stecken in der PDF.</small></div>
+        <div class="f" style="padding:9px 12px;margin-bottom:6px"><b>○ Separat ablegen</b><br><small style="color:var(--muted)">Die Anhänge kommen als eigene Dateien in einen Ordner neben der PDF.</small></div>
+        <div class="f" style="padding:9px 12px"><b>○ Nicht speichern</b><br><small style="color:var(--muted)">Nur die E-Mail wird gespeichert, die Anhänge werden darin aufgelistet.</small></div>
+      </div>
+    </div>
+    <figcaption>Auswahl beim Speichern einer E-Mail mit Anhang</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:34%">Auswahl</th><th>Ergebnis</th></tr>
+    <tr><td><b>In der E-Mail belassen</b></td><td><b>Eine</b> PDF-Datei, in der die Anhänge mitgespeichert sind. Im PDF-Programm (Edge, Adobe Reader) öffnen Sie sie über die <b>Büroklammer</b> bzw. „Anlagen“ am Rand. Ideal zum Archivieren.</td></tr>
+    <tr><td><b>Separat ablegen</b></td><td>Die PDF plus ein Ordner <i>„… – Anhänge“</i> daneben mit den Anhängen als normale Dateien. Praktisch, wenn Sie die Anhänge weiterbearbeiten möchten.</td></tr>
+    <tr><td><b>Nicht speichern</b></td><td>Nur die E-Mail als PDF. Die Namen der Anhänge stehen darin, die Dateien selbst nicht.</td></tr>
+  </table>
+  <div class="box tip"><strong>Bilder in der PDF</strong>Blockierte Bilder aus dem Internet (siehe unten) fehlen auch in der PDF. Klicken Sie vorher auf <span class="ui">Bilder laden</span>, wenn sie mit in die PDF sollen.</div>
 
   <h3>Bilder in E-Mails</h3>
   <p>Viele Werbe-E-Mails enthalten unsichtbare „Zählbilder“, mit denen der Absender erfährt, dass Sie die E-Mail geöffnet haben. WomMail blockiert solche Bilder aus dem Internet. Bei vertrauenswürdigen E-Mails können Sie über den gelben Hinweis <span class="ui">Bilder laden</span> klicken.</p>
@@ -440,6 +471,7 @@
     <tr><td><kbd>Strg</kbd>+<kbd>N</kbd></td><td>Neue E-Mail</td><td><kbd>F5</kbd></td><td>Aktualisieren</td></tr>
     <tr><td><kbd>Strg</kbd>+<kbd>R</kbd></td><td>Antworten</td><td><kbd>Entf</kbd></td><td>E-Mail / Aufgabe löschen</td></tr>
     <tr><td><kbd>Strg</kbd>+<kbd>Enter</kbd></td><td>Senden</td><td><kbd>Strg</kbd>+<kbd>T</kbd></td><td>Neue Aufgabe</td></tr>
+    <tr><td><kbd>Strg</kbd>+<kbd>P</kbd></td><td>E-Mail als PDF speichern</td><td></td><td></td></tr>
   </table>
 </section>
 
