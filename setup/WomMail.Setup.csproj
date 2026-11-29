@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Ein Projekt, zwei Programme (.NET Framework 4.8 ist in Windows 10/11 enthalten -> winzige Dateien):
+      dotnet build -p:SetupMode=Uninstall                       -> Deinstallieren.exe
+      dotnet build -p:SetupMode=Install -p:PayloadDir=<Ordner>  -> WomMail-Setup.exe (enthält alle Dateien aus PayloadDir)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationIcon>..\src\Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>WomMailSetup</RootNamespace>
+    <Version>1.0.0</Version>
+    <Company>Christian Pollak</Company>
+    <Product>WomMail</Product>
+    <Copyright>Christian Pollak</Copyright>
+    <SetupMode Condition="'$(SetupMode)' == ''">Install</SetupMode>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(SetupMode)' == 'Install'">
+    <AssemblyName>WomMail-Setup</AssemblyName>
+    <AssemblyTitle>WomMail installieren</AssemblyTitle>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SetupMode)' == 'Uninstall'">
+    <AssemblyName>Deinstallieren</AssemblyName>
+    <AssemblyTitle>WomMail entfernen</AssemblyTitle>
+    <DefineConstants>$(DefineConstants);UNINSTALLER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <EmbeddedResource Include="..\src\Assets\logo-shield.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="..\src\Assets\app.ico" LogicalName="app.ico" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(SetupMode)' == 'Install' And '$(PayloadDir)' != ''">
+    <EmbeddedResource Include="$(PayloadDir)/*" LogicalName="payload/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WomMail Anleitung</title>
+<style>
+  :root {
+    --navy: #0E2546; --navy2: #081630; --accent: #1FB5C9; --accent-d: #138A9C; --soft-a: #E3F6F9;
+    --ink: #0B1B2E; --muted: #5B6B7D; --line: #DCE3EB; --soft: #F2F5F9; --steel: #A9B6C4;
+    --warn: #DE9600; --danger: #C8364A; --star: #E3A21A;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #E9EEF4; color: var(--ink); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  .page { max-width: 940px; margin: 0 auto; background: #fff; padding: 0 0 48px; box-shadow: 0 0 40px rgba(14,37,70,.08); }
+
+  .logo-top { text-align: center; padding: 34px 24px 14px; background: #fff; }
+  .logo-top img { width: 340px; max-width: 80%; height: auto; }
+  header.cover { position: relative; overflow: hidden; text-align: center; padding: 26px 24px 28px; color: #fff;
+    background: linear-gradient(160deg, #10305C 0%, #0A1C3A 55%, #071328 100%); }
+  header.cover::before { content: ""; position: absolute; inset: 0; opacity: .16;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='30'%3E%3Cpath d='M0 15 L9 0 L26 0 L35 15 L26 30 L9 30 Z M35 15 L52 15' fill='none' stroke='%234F8FD6' stroke-width='1'/%3E%3Ccircle cx='35' cy='15' r='2' fill='%234F8FD6'/%3E%3C/svg%3E"); }
+  header.cover > * { position: relative; }
+  header.cover h1 { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; font-size: 2.5rem; font-weight: 600; letter-spacing: -.01em; }
+  header.cover h1 img { width: 58px; height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+  header.cover .brand { color: var(--steel); font-size: .8rem; font-weight: 600; letter-spacing: .25em; }
+  header.cover p { margin: 12px 0 0; color: #C9D4E0; font-size: 1.12rem; }
+  .steel { height: 4px; background: linear-gradient(90deg, #6E7C8C, #E9EEF3, #6E7C8C); }
+
+  nav.toc { margin: 28px 40px 0; padding: 20px 26px; background: var(--soft); border-radius: 14px; }
+  nav.toc h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--navy); }
+  nav.toc ol { margin: 0; padding-left: 1.3em; columns: 2; column-gap: 32px; }
+  nav.toc a { color: var(--accent-d); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+
+  section { padding: 8px 40px 0; }
+  h2.chapter { display: flex; align-items: center; gap: 14px; margin: 46px 0 14px; font-size: 1.6rem; color: var(--navy); break-after: avoid; }
+  h2.chapter .num { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem;
+    color: #fff; background: var(--navy); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--steel); }
+  h3 { color: var(--navy); margin: 26px 0 8px; font-size: 1.18rem; break-after: avoid; }
+  p { margin: 0 0 14px; }
+  kbd { font: 600 .85em "Segoe UI", sans-serif; background: var(--soft); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 7px; }
+  .ui { font-weight: 600; color: var(--navy); }
+
+  figure { margin: 22px 0 26px; break-inside: avoid; }
+  figcaption { margin-top: 10px; color: var(--muted); font-size: .9rem; text-align: center; }
+
+  .box { border-radius: 12px; padding: 14px 20px; margin: 18px 0; border-left: 6px solid; break-inside: avoid; }
+  .box.tip { background: var(--soft-a); border-color: var(--accent); }
+  .box.warn { background: #FFF6E2; border-color: var(--warn); }
+  .box.danger { background: #FDEEEE; border-color: var(--danger); }
+  .box strong:first-child { display: block; margin-bottom: 2px; }
+
+  ol.steps { list-style: none; padding: 0; margin: 10px 0 18px; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 4px 0 14px 52px; break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: .95rem; break-inside: avoid; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); color: var(--navy); }
+
+  /* ---------- Fenster-Nachbildungen ---------- */
+  .mock { border-radius: 10px; overflow: hidden; border: 1px solid #C9D1DC; box-shadow: 0 14px 34px rgba(14,37,70,.16); background: #fff; font-size: 13px; line-height: 1.4; }
+  .tbar { display: flex; align-items: center; gap: 8px; height: 32px; padding-left: 12px; background: #0E2A46; color: #fff; font-size: 12px; }
+  .tbar img { width: 16px; height: 16px; }
+  .tbar .c { margin-left: auto; display: flex; }
+  .tbar .c span { width: 42px; text-align: center; opacity: .8; }
+
+  .app { display: grid; grid-template-columns: 175px 230px 1fr; height: 400px; }
+  .side { position: relative; background: linear-gradient(170deg, #0E2A52, #0A1C3A 55%, #071328); color: #C9D4E0; padding: 12px 8px; overflow: hidden; }
+  .side .brand { display: flex; align-items: center; gap: 8px; padding: 0 6px 10px; border-bottom: 1px solid rgba(233,238,243,.25); margin-bottom: 10px; }
+  .side .brand img { width: 38px; }
+  .side .brand b { color: #fff; font-size: 16px; font-weight: 600; display: block; line-height: 1.1; }
+  .side .brand small { color: var(--steel); font-size: 7.5px; letter-spacing: .14em; font-weight: 600; }
+  .side .new { background: var(--accent); color: #fff; font-weight: 600; text-align: center; border-radius: 6px; padding: 6px; margin: 0 4px 8px; }
+  .side .h { font-size: 9.5px; color: #7F93AA; font-weight: 600; margin: 10px 8px 3px; }
+  .side .acc { color: #fff; font-weight: 600; font-size: 11.5px; margin: 4px 8px 2px; }
+  .side .it { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 5px; font-size: 12px; }
+  .side .it.sel { background: rgba(31,181,201,.2); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+  .side .bd { background: var(--accent); color: #081630; font-size: 10px; font-weight: 700; border-radius: 9px; padding: 0 6px; }
+  .side .foot { position: absolute; bottom: 10px; left: 16px; font-size: 11.5px; }
+
+  .list { border-right: 1px solid var(--line); background: #fff; }
+  .list .hd { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .list .hd b { font-size: 16px; display: block; }
+  .list .hd small { color: var(--muted); }
+  .list .search { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; color: var(--steel); font-size: 11.5px; }
+  .msg { padding: 7px 12px 7px 20px; border-bottom: 1px solid var(--line); position: relative; }
+  .msg .t { display: flex; justify-content: space-between; font-size: 12px; }
+  .msg .s { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg.unread .t b { font-weight: 700; }
+  .msg.unread::before { content: ""; position: absolute; left: 7px; top: 13px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .msg.unread .t span { color: var(--accent-d); font-weight: 600; }
+  .msg.sel { background: var(--soft-a); box-shadow: inset 3px 0 0 var(--accent); }
+
+  .read { background: #fff; display: flex; flex-direction: column; }
+  .read .bar { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 14px 4px; font-size: 11.5px; color: var(--ink); }
+  .read .bar span.del { color: var(--danger); }
+  .read .subj { padding: 0 14px; font-size: 16px; font-weight: 600; }
+  .read .from { display: flex; align-items: center; gap: 9px; padding: 8px 14px 10px; border-bottom: 1px solid var(--line); }
+  .read .av { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 11px; border: 1.5px solid var(--steel); }
+  .read .from small { color: var(--muted); display: block; }
+  .read .body { padding: 12px 16px; color: #334; font-size: 12.5px; }
+
+  .tasks { padding: 16px 20px; background: var(--soft); }
+  .tasks h4 { margin: 0; font-size: 20px; } .tasks h4 i { color: var(--accent); font-style: normal; margin-right: 8px; }
+  .tasks .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .tasks .add { background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; color: var(--steel); margin-bottom: 10px; }
+  .tasks .add b { color: var(--accent); margin-right: 6px; }
+  .task { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; margin-bottom: 6px; }
+  .task .ck { width: 16px; height: 16px; border-radius: 50%; border: 1.6px solid var(--steel); flex: none; }
+  .task .ck.on { background: var(--accent); border-color: var(--accent); }
+  .task div { flex: 1; } .task small { display: block; color: var(--muted); font-size: 11px; }
+  .task small.over { color: var(--danger); } .task small.today { color: var(--accent-d); }
+  .task .st { color: var(--steel); font-size: 15px; } .task .st.on { color: var(--star); }
+
+  .setup { width: 520px; max-width: 100%; margin: 0 auto; }
+  .setup .head { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 24px; color: #fff;
+    background: linear-gradient(160deg, #102C56, #071328); border-bottom: 3px solid; border-image: linear-gradient(90deg,#6E7C8C,#E9EEF3,#6E7C8C) 1; }
+  .setup .head img { width: 84px; }
+  .setup .head b { font-size: 24px; font-weight: 600; display: block; line-height: 1.1; }
+  .setup .head span { color: var(--steel); font-size: 13px; }
+  .setup .head small { display: block; color: #7F93AA; font-size: 8px; letter-spacing: .2em; font-weight: 600; margin-top: 4px; }
+  .setup .bodyx { padding: 18px 28px 20px; }
+  .setup .bodyx b.t { font-size: 16px; display: block; margin-bottom: 4px; }
+  .setup .bodyx p { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .setup .cb { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .setup .cb i { width: 14px; height: 14px; border: 1px solid #888; border-radius: 2px; display: inline-grid; place-items: center; font-style: normal; font-size: 10px; background: #fff; }
+  .setup .path { color: var(--steel); font-size: 11px; margin-top: 10px; }
+  .setup .foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px; background: var(--soft); border-top: 1px solid var(--line); }
+  .btn { border-radius: 4px; padding: 6px 18px; font-size: 13px; border: 1px solid var(--line); background: #fff; }
+  .btn.p { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.r { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+
+  .form { padding: 14px 20px; background: var(--soft); }
+  .form label { display: block; color: var(--muted); font-size: 11.5px; margin: 8px 0 3px; }
+  .form .f { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 12.5px; }
+  .form .f.focus { border-color: var(--accent); }
+  .form .row3 { display: grid; grid-template-columns: 1fr 60px 100px; gap: 8px; }
+  .form .hint { background: var(--soft-a); border: 1px solid #BFE7EE; border-radius: 6px; padding: 6px 10px; font-size: 12px; margin-top: 10px; }
+  .form .ok { color: var(--accent-d); font-size: 12px; margin-top: 10px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; break-inside: avoid; }
+  .card h4 { margin: 0 0 4px; color: var(--navy); }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  footer { margin: 50px 40px 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; display: flex; align-items: center; gap: 14px; }
+  footer img { width: 44px; }
+
+  @media (max-width: 760px) {
+    section, nav.toc, footer { margin-left: 0; margin-right: 0; padding-left: 18px; padding-right: 18px; }
+    nav.toc { margin: 20px 16px 0; } nav.toc ol { columns: 1; }
+    .app { grid-template-columns: 1fr; height: auto; } .side, .list { display: none; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 13pt; } .page { box-shadow: none; max-width: none; }
+    .logo-top, header.cover, .side, .setup .head, .tbar, h2.chapter .num, ol.steps > li::before, .btn.p, .btn.r, .side .new, .msg.unread::before, .task .ck.on, .read .av
+      { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .chapter-break { break-before: page; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="logo-top"><img src="../src/Assets/logo-full.jpg" alt="Logo Christian Pollak"></div>
+<div class="steel"></div>
+<header class="cover">
+  <h1><img src="../src/Assets/logo-shield.png" alt="">WomMail</h1>
+  <p>E-Mail und Aufgaben – einfach und sicher.<br>Die Anleitung zum Installieren und Benutzen.</p>
+</header>
+<div class="steel"></div>
+
+<nav class="toc">
+  <h2>Inhalt</h2>
+  <ol>
+    <li><a href="#ueberblick">Was ist WomMail?</a></li>
+    <li><a href="#installieren">Installieren</a></li>
+    <li><a href="#konto">E-Mail-Konto einrichten</a></li>
+    <li><a href="#outlook">Outlook-Konto einrichten</a></li>
+    <li><a href="#mail">E-Mails lesen und schreiben</a></li>
+    <li><a href="#aufgaben">Aufgaben</a></li>
+    <li><a href="#einstellungen">Einstellungen &amp; Sicherheit</a></li>
+    <li><a href="#deinstallieren">Deinstallieren</a></li>
+    <li><a href="#hilfe">Hilfe bei Problemen</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ 1 -->
+<section id="ueberblick">
+  <h2 class="chapter"><span class="num">1</span>Was ist WomMail?</h2>
+  <p>WomMail ist ein übersichtliches Programm für Ihre <b>E-Mails</b> und Ihre <b>Aufgaben</b> (To-do-Liste). Es enthält nur das Wichtigste – damit man sich schnell zurechtfindet.</p>
+
+  <figure>
+    <div class="mock">
+      <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">WomMail (2 ungelesen)<div class="c"><span>–</span><span>☐</span><span>✕</span></div></div>
+      <div class="app">
+        <div class="side">
+          <div class="brand"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><small>CHRISTIAN POLLAK</small></div></div>
+          <div class="new">✎ Neue E-Mail</div>
+          <div class="h">E-MAIL</div>
+          <div class="acc">Privat</div>
+          <div class="it sel"><span>✉ Posteingang</span><span class="bd">2</span></div>
+          <div class="it"><span>➤ Gesendet</span></div>
+          <div class="it"><span>🗑 Papierkorb</span></div>
+          <div class="h">AUFGABEN</div>
+          <div class="it"><span>☀ Heute</span><span class="bd">3</span></div>
+          <div class="it"><span>☆ Wichtig</span><span class="bd">1</span></div>
+          <div class="it"><span>☰ Alle Aufgaben</span><span class="bd">5</span></div>
+          <div class="foot">⚙ Konten &amp; Einstellungen</div>
+        </div>
+        <div class="list">
+          <div class="hd"><b>Posteingang</b><small>Privat</small><div class="search">⌕ In diesem Ordner suchen …</div></div>
+          <div class="msg unread sel"><div class="t"><b>Anna Becker</b><span>09:42</span></div><div class="s">Grillfest am Samstag</div></div>
+          <div class="msg unread"><div class="t"><b>Stadtwerke</b><span>08:15</span></div><div class="s">Ihre Jahresabrechnung 📎</div></div>
+          <div class="msg"><div class="t"><b>Peter Klein</b><span>Mo 18:03</span></div><div class="s">AW: Fotos vom Urlaub</div></div>
+          <div class="msg"><div class="t"><b>Praxis Dr. Wolf</b><span>12.11.26</span></div><div class="s">Terminerinnerung</div></div>
+        </div>
+        <div class="read">
+          <div class="bar"><span>↩ Antworten</span><span>↩↩ Allen antworten</span><span>↪ Weiterleiten</span><span>☑ Als Aufgabe</span><span class="del">🗑 Löschen</span></div>
+          <div class="subj">Grillfest am Samstag</div>
+          <div class="from"><div class="av">AB</div><div><b>Anna Becker &lt;anna@beispiel.de&gt;</b><small>An: Sie</small></div></div>
+          <div class="body">Hallo zusammen,<br><br>am Samstag ab 17 Uhr wird bei uns gegrillt. Bringt bitte Salat oder Getränke mit – sagt mir kurz Bescheid, wer kommt.<br><br>Liebe Grüße<br>Anna</div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Das Hauptfenster: links die Seitenleiste, in der Mitte die E-Mails, rechts die geöffnete E-Mail.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div class="card"><h4>✉ E-Mail</h4><p>Mehrere Konten (GMX, WEB.DE, T-Online, Gmail, Outlook …), lesen, antworten, weiterleiten, Anhänge, Suche.</p></div>
+    <div class="card"><h4>☑ Aufgaben</h4><p>Heute, Geplant, Wichtig – mit Fälligkeitsdatum und Notizen. Aus jeder E-Mail mit einem Klick eine Aufgabe machen.</p></div>
+    <div class="card"><h4>🛡 Sicher</h4><p>Passwörter verschlüsselt, Werbe-Zählbilder blockiert, keine Skripte in E-Mails.</p></div>
+    <div class="card"><h4>💻 Unkompliziert</h4><p>Installation ohne Administratorrechte, alles auf Deutsch, Windows 10 und 11.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="installieren" class="chapter-break">
+  <h2 class="chapter"><span class="num">2</span>Installieren</h2>
+  <p>Sie haben die Datei <b>WomMail-Setup-x64.exe</b> erhalten (bei Geräten mit ARM-Prozessor, z. B. Snapdragon: <b>WomMail-Setup-arm64.exe</b>).</p>
+  <ol class="steps">
+    <li>Die Datei per <b>Doppelklick</b> öffnen.</li>
+    <li>Falls Windows „<span class="ui">Der Computer wurde durch Windows geschützt</span>“ meldet: auf <span class="ui">Weitere Informationen</span> und dann <span class="ui">Trotzdem ausführen</span> klicken. Das erscheint bei Programmen, die (noch) nicht weit verbreitet sind.</li>
+    <li>Im Installationsfenster auf <span class="ui">Installieren</span> klicken.</li>
+    <li>Nach wenigen Sekunden auf <span class="ui">Fertig</span> klicken – WomMail startet.</li>
+  </ol>
+
+  <figure>
+    <div class="mock setup">
+      <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">WomMail installieren<div class="c"><span>–</span><span>✕</span></div></div>
+      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Installation · Version 1.0.0</span><small>CHRISTIAN POLLAK</small></div></div>
+      <div class="bodyx">
+        <b class="t">Willkommen!</b>
+        <p>Dieser Assistent installiert WomMail – Ihr einfaches Programm für E-Mail und Aufgaben. Es dauert nur wenige Sekunden, Administratorrechte sind nicht nötig.</p>
+        <div class="cb"><i>✓</i> Verknüpfung auf dem Desktop anlegen</div>
+        <div class="path">Installationsordner: C:\Benutzer\…\AppData\Local\Programs\WomMail</div>
+      </div>
+      <div class="foot"><span class="btn">Abbrechen</span><span class="btn p">Installieren</span></div>
+    </div>
+    <figcaption>Das Installationsprogramm</figcaption>
+  </figure>
+
+  <div class="box tip"><strong>Gut zu wissen</strong>WomMail wird nur für den angemeldeten Windows-Benutzer installiert. Sie finden es danach im <b>Startmenü</b> unter „WomMail“ und – wenn gewünscht – auf dem Desktop. Diese Anleitung steht im Startmenü unter „WomMail – Anleitung“.</div>
+  <div class="box tip"><strong>Neue Version?</strong>Einfach das neue Setup ausführen – es erkennt die vorhandene Installation und aktualisiert sie. Konten und Aufgaben bleiben erhalten.</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="konto" class="chapter-break">
+  <h2 class="chapter"><span class="num">3</span>E-Mail-Konto einrichten</h2>
+  <p>Beim ersten Start ist noch kein Konto vorhanden. Klicken Sie links auf <span class="ui">Konto hinzufügen</span> bzw. unten auf <span class="ui">⚙ Konten &amp; Einstellungen</span> und dann auf <span class="ui">IMAP-Konto hinzufügen</span>.</p>
+  <p>Für Adressen von <b>outlook.com, hotmail.de, live.de</b> oder ein <b>Firmen-Postfach mit Microsoft 365</b> lesen Sie bitte stattdessen <a href="#outlook">Kapitel 4</a>.</p>
+
+  <ol class="steps">
+    <li><b>Kontoname</b> (z. B. „Privat“) und <b>Ihren Namen</b> eintragen – so sehen Empfänger den Absender.</li>
+    <li>Die <b>E-Mail-Adresse</b> eingeben. Bei bekannten Anbietern trägt WomMail die Servereinstellungen automatisch ein.</li>
+    <li>Das <b>Passwort</b> eingeben (siehe Tabelle unten).</li>
+    <li>Auf <span class="ui">Verbindung testen</span> klicken. Erscheint „Alles in Ordnung“, auf <span class="ui">Speichern</span> klicken.</li>
+  </ol>
+
+  <figure>
+    <div class="mock" style="max-width:560px;margin:0 auto">
+      <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">E-Mail-Konto</div>
+      <div class="form">
+        <label>Kontoname</label><div class="f">Privat</div>
+        <label>Ihr Name (so sehen Empfänger den Absender)</label><div class="f">Max Mustermann</div>
+        <label>E-Mail-Adresse</label><div class="f">max.mustermann@gmx.de</div>
+        <label>Passwort</label><div class="f focus">••••••••••</div>
+        <div class="hint">ⓘ Bei GMX muss „POP3/IMAP-Abruf“ in den GMX-Einstellungen aktiviert sein.</div>
+        <label>Posteingangsserver (IMAP) · Port · Verschlüsselung</label>
+        <div class="row3"><div class="f">imap.gmx.net</div><div class="f">993</div><div class="f">SSL/TLS</div></div>
+        <div class="ok">✓ Alles in Ordnung – Empfang und Versand funktionieren.</div>
+      </div>
+    </div>
+    <figcaption>Ein GMX-Konto einrichten – Server und Ports werden automatisch ausgefüllt.</figcaption>
+  </figure>
+
+  <h3>Besonderheiten der Anbieter</h3>
+  <table>
+    <tr><th>Anbieter</th><th>Was ist zu beachten?</th></tr>
+    <tr><td><b>GMX, WEB.DE</b></td><td>Im Webmail unter <i>Einstellungen → POP3/IMAP Abruf</i> den Zugriff erlauben. Normales Passwort verwenden.</td></tr>
+    <tr><td><b>T-Online</b></td><td>Das eigene <b>E-Mail-Passwort</b> aus dem Telekom-Kundencenter verwenden (nicht das Login-Passwort).</td></tr>
+    <tr><td><b>Gmail</b></td><td>Ein <b>App-Passwort</b> erzeugen: Google-Konto → Sicherheit → Bestätigung in zwei Schritten → App-Passwörter.</td></tr>
+    <tr><td><b>iCloud</b></td><td>Ein <b>app-spezifisches Passwort</b> unter appleid.apple.com erzeugen.</td></tr>
+    <tr><td><b>Eigene Domain</b></td><td>WomMail schlägt <i>imap.</i> und <i>smtp.</i> + Domain vor. Bitte mit den Angaben Ihres Anbieters vergleichen.</td></tr>
+  </table>
+  <div class="box tip"><strong>Mehrere Konten?</strong>Einfach weitere Konten hinzufügen. Jedes erscheint in der Seitenleiste mit eigenen Ordnern.</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="outlook" class="chapter-break">
+  <h2 class="chapter"><span class="num">4</span>Outlook-Konto einrichten</h2>
+  <p>Microsoft erlaubt bei Outlook.com, Hotmail, Live und Microsoft 365 keine Anmeldung mit Passwort in fremden Programmen mehr. Stattdessen meldet man sich <b>sicher im Browser direkt bei Microsoft</b> an – WomMail bekommt Ihr Passwort nie zu sehen.</p>
+
+  <ol class="steps">
+    <li><span class="ui">⚙ Konten &amp; Einstellungen</span> öffnen und auf <span class="ui">Outlook-Konto hinzufügen</span> klicken.</li>
+    <li>Auf <span class="ui">Bei Microsoft anmelden</span> klicken. Der Browser öffnet sich.</li>
+    <li>Mit Ihrer Microsoft-Adresse und Ihrem Passwort anmelden und den Zugriff für WomMail <b>akzeptieren</b>.</li>
+    <li>Zurück in WomMail steht „Angemeldet als …“. Auf <span class="ui">Speichern</span> klicken – fertig.</li>
+  </ol>
+
+  <div class="box warn"><strong>Meldung „Anwendungs-ID fehlt“?</strong>Dann wurde WomMail ohne vorbereitete Microsoft-Anbindung installiert. Bitte wenden Sie sich an die Person, die Ihnen WomMail eingerichtet hat – oder lesen Sie den folgenden Abschnitt.</div>
+
+  <h3>Für Betreuer: einmalige Vorbereitung bei Microsoft</h3>
+  <p>Damit die Browser-Anmeldung funktioniert, braucht WomMail eine kostenlose <b>App-Registrierung</b>. Sie wird nur <b>einmal</b> angelegt und gilt danach für alle PCs und alle Outlook-Konten.</p>
+  <ol class="steps">
+    <li>Unter <b>entra.microsoft.com</b> anmelden (Microsoft-365-Geschäftskonto oder kostenloses Azure-Konto).</li>
+    <li><i>Identität → Anwendungen → App-Registrierungen → Neue Registrierung</i>. Name: <b>WomMail</b>. Kontotypen: <b>„Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“</b>.</li>
+    <li>Umleitungs-URI: Plattform <b>„Öffentlicher Client/nativ (mobil und Desktop)“</b>, Adresse <code>http://localhost</code>. Dann <b>Registrieren</b>.</li>
+    <li>Empfohlen: <i>API-Berechtigungen → Microsoft Graph → Delegiert</i>: <b>IMAP.AccessAsUser.All</b> und <b>SMTP.Send</b> hinzufügen.</li>
+    <li>Die <b>Anwendungs-ID (Client-ID)</b> kopieren und in WomMail unter <i>Konten &amp; Einstellungen → Outlook / Microsoft 365</i> einfügen.</li>
+  </ol>
+  <div class="box tip"><strong>Für alle PCs vorbelegen</strong>Die ID in eine Datei <code>outlook-client-id.txt</code> im Projektordner schreiben und das Setup neu bauen. Dann ist sie auf jedem PC sofort eingetragen.</div>
+  <div class="box warn"><strong>Firmen-Postfach (Microsoft 365)</strong>Im Exchange Admin Center müssen für das Postfach <b>IMAP</b> und <b>Authentifiziertes SMTP</b> eingeschaltet sein.</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="mail" class="chapter-break">
+  <h2 class="chapter"><span class="num">5</span>E-Mails lesen und schreiben</h2>
+
+  <h3>Lesen</h3>
+  <p>Links in der Seitenleiste einen Ordner wählen (z. B. <span class="ui">Posteingang</span>), dann in der Mitte eine E-Mail anklicken. Ungelesene E-Mails sind <b>fett</b> und mit einem <span style="color:var(--accent)">●</span> türkisen Punkt markiert. Die Zahl neben dem Posteingang zeigt, wie viele ungelesen sind.</p>
+  <p>Mit dem Suchfeld über der Liste finden Sie E-Mails nach Absender oder Betreff. WomMail prüft automatisch alle 5 Minuten auf neue E-Mails – sofort geht es mit <kbd>F5</kbd> oder dem ⟳-Knopf.</p>
+
+  <h3>Die Knöpfe über einer E-Mail</h3>
+  <table>
+    <tr><th style="width:34%">Knopf</th><th>Bedeutung</th></tr>
+    <tr><td>↩ <b>Antworten</b></td><td>Antwort nur an den Absender.</td></tr>
+    <tr><td>↩↩ <b>Allen antworten</b></td><td>Antwort an den Absender und alle anderen Empfänger.</td></tr>
+    <tr><td>↪ <b>Weiterleiten</b></td><td>Die E-Mail (mit Anhängen) an jemand anderen schicken.</td></tr>
+    <tr><td>☑ <b>Als Aufgabe</b></td><td>Macht aus der E-Mail eine Aufgabe – praktisch für „muss ich noch erledigen“.</td></tr>
+    <tr><td>✉ <b>Ungelesen</b></td><td>Markiert die E-Mail wieder als ungelesen.</td></tr>
+    <tr><td>🗑 <b>Löschen</b></td><td>Verschiebt die E-Mail in den Papierkorb (auch mit der Taste <kbd>Entf</kbd>).</td></tr>
+  </table>
+
+  <h3>Anhänge</h3>
+  <p>Anhänge erscheinen als Knöpfe mit 📎 unter dem Absender. Ein Klick darauf speichert die Datei – Sie wählen, wohin.</p>
+  <div class="box danger"><strong>Vorsicht bei unerwarteten Anhängen</strong>Öffnen Sie keine Anhänge von Unbekannten – besonders keine Dateien, die auf <b>.exe, .zip, .js</b> oder <b>.docm</b> enden. Echte Banken, Paketdienste oder Behörden verlangen nie per E-Mail Ihr Passwort.</div>
+
+  <h3>Bilder in E-Mails</h3>
+  <p>Viele Werbe-E-Mails enthalten unsichtbare „Zählbilder“, mit denen der Absender erfährt, dass Sie die E-Mail geöffnet haben. WomMail blockiert solche Bilder aus dem Internet. Bei vertrauenswürdigen E-Mails können Sie über den gelben Hinweis <span class="ui">Bilder laden</span> klicken.</p>
+
+  <h3>Schreiben</h3>
+  <ol class="steps">
+    <li>Links oben auf <span class="ui">✎ Neue E-Mail</span> klicken (oder <kbd>Strg</kbd>+<kbd>N</kbd>).</li>
+    <li>Bei mehreren Konten unter <b>Von</b> das Absender-Konto wählen.</li>
+    <li>Empfänger bei <b>An</b> eintragen – mehrere mit Komma trennen. Dann Betreff und Text schreiben.</li>
+    <li>Für einen Anhang auf <span class="ui">📎 Datei anhängen</span> klicken.</li>
+    <li>Auf <span class="ui">➤ Senden</span> klicken (oder <kbd>Strg</kbd>+<kbd>Enter</kbd>).</li>
+  </ol>
+  <div class="box tip"><strong>Signatur</strong>Einen Gruß, der automatisch unter jede neue E-Mail gesetzt wird, tragen Sie in den Kontoeinstellungen bei <b>Signatur</b> ein.</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="aufgaben" class="chapter-break">
+  <h2 class="chapter"><span class="num">6</span>Aufgaben</h2>
+  <p>Unter <b>AUFGABEN</b> in der Seitenleiste führen Sie Ihre To-do-Liste.</p>
+
+  <figure>
+    <div class="mock" style="max-width:600px;margin:0 auto">
+      <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">WomMail</div>
+      <div class="tasks">
+        <h4><i>☀</i>Heute</h4>
+        <div class="sub">Sonntag, 29. November 2026 · 3 offen</div>
+        <div class="add"><b>+</b>Aufgabe hinzufügen – mit Enter bestätigen</div>
+        <div class="task"><span class="ck"></span><div>Rechnung Stadtwerke prüfen<small class="over">📅 Überfällig seit 27.11. · ✉</small></div><span class="st on">★</span></div>
+        <div class="task"><span class="ck"></span><div>Anna wegen Grillfest antworten<small class="today">📅 Heute · ✉</small></div><span class="st">☆</span></div>
+        <div class="task"><span class="ck"></span><div>Medikamente abholen<small class="today">📅 Heute</small></div><span class="st">☆</span></div>
+      </div>
+    </div>
+    <figcaption>Die Ansicht „Heute“ – Überfälliges steht rot oben.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:30%">Ansicht</th><th>Zeigt …</th></tr>
+    <tr><td>☀ <b>Heute</b></td><td>alles, was heute fällig oder schon überfällig ist</td></tr>
+    <tr><td>📅 <b>Geplant</b></td><td>alle Aufgaben mit Datum</td></tr>
+    <tr><td>☆ <b>Wichtig</b></td><td>alle Aufgaben mit Stern</td></tr>
+    <tr><td>☰ <b>Alle Aufgaben</b></td><td>alle offenen Aufgaben</td></tr>
+    <tr><td>✔ <b>Erledigt</b></td><td>abgehakte Aufgaben – zum Nachschauen oder Löschen</td></tr>
+  </table>
+
+  <ol class="steps">
+    <li><b>Neue Aufgabe:</b> Text in das Feld „Aufgabe hinzufügen“ schreiben und <kbd>Enter</kbd> drücken. In „Heute“ bekommt sie automatisch das heutige Datum.</li>
+    <li><b>Erledigt:</b> auf den Kreis ◯ links klicken – die Aufgabe wandert nach „Erledigt“.</li>
+    <li><b>Wichtig:</b> auf den Stern ☆ rechts klicken.</li>
+    <li><b>Details:</b> Aufgabe anklicken. Rechts können Sie Titel, <b>Fälligkeitsdatum</b> (Schnellknöpfe Heute / Morgen / Nächste Woche) und <b>Notizen</b> ändern oder die Aufgabe löschen. Alles wird automatisch gespeichert.</li>
+  </ol>
+  <div class="box tip"><strong>Aus einer E-Mail eine Aufgabe machen</strong>E-Mail öffnen → <span class="ui">☑ Als Aufgabe</span>. Betreff wird zum Titel, der E-Mail-Text landet in den Notizen. Die Aufgabe finden Sie unter „Alle Aufgaben“ (erkennbar am ✉).</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="einstellungen" class="chapter-break">
+  <h2 class="chapter"><span class="num">7</span>Einstellungen &amp; Sicherheit</h2>
+  <p>Unten links in der Seitenleiste: <span class="ui">⚙ Konten &amp; Einstellungen</span>. Dort können Sie</p>
+  <ul>
+    <li>Konten <b>hinzufügen</b>, <b>bearbeiten</b> (z. B. nach einer Passwortänderung) und <b>entfernen</b>,</li>
+    <li>einstellen, wie oft auf neue E-Mails geprüft wird,</li>
+    <li>festlegen, ob Bilder aus dem Internet immer geladen werden (nicht empfohlen),</li>
+    <li>den Datenordner öffnen.</li>
+  </ul>
+
+  <h3>Wo werden meine Daten gespeichert?</h3>
+  <table>
+    <tr><th>Was</th><th>Wo</th></tr>
+    <tr><td>Ihre E-Mails</td><td>bleiben beim E-Mail-Anbieter auf dem Server – WomMail zeigt sie nur an</td></tr>
+    <tr><td>Konten &amp; Einstellungen</td><td><code>%APPDATA%\WomMail\settings.json</code> – Passwörter sind mit Windows verschlüsselt und nur unter Ihrem Benutzerkonto lesbar</td></tr>
+    <tr><td>Aufgaben</td><td><code>%APPDATA%\WomMail\tasks.json</code></td></tr>
+    <tr><td>Microsoft-Anmeldung</td><td><code>%APPDATA%\WomMail\msal.cache</code> (verschlüsselt)</td></tr>
+  </table>
+  <div class="box tip"><strong>Aufgaben sichern</strong>Über <span class="ui">Datenordner öffnen</span> die Datei <b>tasks.json</b> z. B. auf einen USB-Stick kopieren.</div>
+
+  <h3>Tastenkürzel</h3>
+  <table>
+    <tr><td><kbd>Strg</kbd>+<kbd>N</kbd></td><td>Neue E-Mail</td><td><kbd>F5</kbd></td><td>Aktualisieren</td></tr>
+    <tr><td><kbd>Strg</kbd>+<kbd>R</kbd></td><td>Antworten</td><td><kbd>Entf</kbd></td><td>E-Mail / Aufgabe löschen</td></tr>
+    <tr><td><kbd>Strg</kbd>+<kbd>Enter</kbd></td><td>Senden</td><td><kbd>Strg</kbd>+<kbd>T</kbd></td><td>Neue Aufgabe</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="deinstallieren" class="chapter-break">
+  <h2 class="chapter"><span class="num">8</span>Deinstallieren</h2>
+  <ol class="steps">
+    <li>Windows-<b>Einstellungen</b> öffnen → <b>Apps</b> → <b>Installierte Apps</b>.</li>
+    <li>„<b>WomMail</b>“ suchen, auf <b>⋯</b> klicken und <b>Deinstallieren</b> wählen.</li>
+    <li>Im Fenster von WomMail auf <span class="ui">Deinstallieren</span> klicken.</li>
+  </ol>
+
+  <figure>
+    <div class="mock setup">
+      <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">WomMail entfernen<div class="c"><span>–</span><span>✕</span></div></div>
+      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Deinstallation</span><small>CHRISTIAN POLLAK</small></div></div>
+      <div class="bodyx">
+        <b class="t">WomMail von diesem PC entfernen?</b>
+        <p>Das Programm und seine Verknüpfungen werden entfernt. Ihre E-Mails bleiben auf dem Server Ihres E-Mail-Anbieters erhalten.</p>
+        <div class="cb"><i></i> Auch meine persönlichen Daten löschen</div>
+        <p style="margin:2px 0 0 22px;font-size:11.5px">Einstellungen, Kontozugänge und alle Aufgaben. Nicht anhaken, wenn Sie WomMail später wieder verwenden möchten.</p>
+      </div>
+      <div class="foot"><span class="btn">Abbrechen</span><span class="btn r">Deinstallieren</span></div>
+    </div>
+    <figcaption>Das Deinstallationsprogramm</figcaption>
+  </figure>
+  <div class="box warn"><strong>Persönliche Daten</strong>Nur wenn Sie den Haken setzen, werden Ihre Aufgaben und gespeicherten Kontozugänge gelöscht – das lässt sich nicht rückgängig machen. Ohne Haken ist nach einer erneuten Installation alles wieder da.</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="hilfe" class="chapter-break">
+  <h2 class="chapter"><span class="num">9</span>Hilfe bei Problemen</h2>
+  <table>
+    <tr><th style="width:38%">Problem</th><th>Lösung</th></tr>
+    <tr><td>„Anmeldung fehlgeschlagen“</td><td>Passwort prüfen. Bei Gmail/iCloud/Yahoo ein <b>App-Passwort</b> verwenden, bei GMX/WEB.DE den IMAP-Zugriff erlauben (siehe Kapitel 3).</td></tr>
+    <tr><td>„Server nicht erreichbar“</td><td>Internetverbindung prüfen. Servername und Port in den Kontoeinstellungen mit den Angaben des Anbieters vergleichen.</td></tr>
+    <tr><td>Outlook fragt immer wieder nach Anmeldung</td><td>In den Kontoeinstellungen auf <span class="ui">Erneut anmelden</span> klicken.</td></tr>
+    <tr><td>Passwort beim Anbieter geändert</td><td><span class="ui">Konten &amp; Einstellungen</span> → Konto markieren → <span class="ui">Bearbeiten</span> → neues Passwort → <span class="ui">Speichern</span>.</td></tr>
+    <tr><td>E-Mails werden nur als Text angezeigt</td><td>Die Windows-Komponente „Microsoft Edge WebView2“ fehlt. Sie lässt sich kostenlos bei Microsoft herunterladen; danach WomMail neu starten.</td></tr>
+    <tr><td>Windows warnt beim Installieren</td><td><span class="ui">Weitere Informationen</span> → <span class="ui">Trotzdem ausführen</span> (siehe Kapitel 2) – aber nur bei einer Datei, die Sie von Ihrem Betreuer erhalten haben.</td></tr>
+    <tr><td>Gesendete E-Mails fehlen im Ordner „Gesendet“</td><td>In den Kontoeinstellungen „Kopie gesendeter E-Mails im Ordner Gesendet ablegen“ einschalten. (Gmail und Outlook machen das selbst.)</td></tr>
+  </table>
+</section>
+
+<footer>
+  <img src="../src/Assets/logo-shield.png" alt="">
+  <div><b>WomMail</b> · E-Mail und Aufgaben<br>Christian Pollak</div>
+</footer>
+
+</div>
+</body>
+</html>
