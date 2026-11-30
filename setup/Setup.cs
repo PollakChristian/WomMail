@@ -16,18 +16,45 @@ namespace WomMailSetup
     static class Program
     {
         [STAThread]
-        static void Main(string[] args)
+        static int Main(string[] args)
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            // Stille Installation/Deinstallation für Softwareverteilung (z. B. WomSetup):
+            //   WomMail-Setup.exe /quiet [/nodesktop]      Deinstallieren.exe /quiet [/removedata]
+            var quiet = Info.HasArg(args, "/quiet");
 #if UNINSTALLER
             // Das Deinstallationsprogramm liegt im Programmordner und kann sich dort nicht selbst löschen:
             // daher eine Kopie im TEMP-Ordner starten.
-            if (!Info.RelaunchFromTemp(args, out var dir)) return;
-            Application.Run(new SetupForm(dir));
+            if (!Info.RelaunchFromTemp(args, out var dir, out var childExit)) return childExit;
+            if (quiet)
+            {
+                try
+                {
+                    Info.CloseRunningAppQuiet();
+                    SetupForm.Uninstall(dir, null, Info.HasArg(args, "/removedata"));
+                    Info.Log("Deinstallation abgeschlossen: " + dir);
+                    return 0;
+                }
+                catch (Exception ex) { Info.Log("FEHLER: " + ex); return 1; }
+                finally { SetupForm.DeleteSelfLater(); }
+            }
 #else
-            Application.Run(new SetupForm(Info.InstalledDir() ?? Info.DefaultDir));
+            var dir = Info.InstalledDir() ?? Info.DefaultDir;
+            if (quiet)
+            {
+                try
+                {
+                    Info.CloseRunningAppQuiet();
+                    SetupForm.Install(dir, null, !Info.HasArg(args, "/nodesktop"));
+                    Info.Log("Installation abgeschlossen: " + dir + " (Version " + Info.Version + ")");
+                    return 0;
+                }
+                catch (Exception ex) { Info.Log("FEHLER: " + ex); return 1; }
+            }
 #endif
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new SetupForm(dir));
+            return 0;
         }
     }
 
@@ -86,8 +113,38 @@ namespace WomMailSetup
             string.Equals(Path.GetFileName(dir.TrimEnd('\\')), "WomMail", StringComparison.OrdinalIgnoreCase) &&
             Path.GetPathRoot(dir) != dir;
 
-        public static bool RelaunchFromTemp(string[] args, out string dir)
+        public static bool HasArg(string[] args, string name) =>
+            args.Any(a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Protokoll für die stille Installation: %TEMP%\WomMail-Setup.log</summary>
+        public static void Log(string text)
         {
+            try
+            {
+                File.AppendAllText(Path.Combine(Path.GetTempPath(), "WomMail-Setup.log"),
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + text + Environment.NewLine);
+            }
+            catch { }
+        }
+
+        /// <summary>Beendet ein laufendes WomMail ohne Rückfrage (nur für /quiet).</summary>
+        public static void CloseRunningAppQuiet()
+        {
+            foreach (var p in Process.GetProcessesByName("WomMail"))
+            {
+                try
+                {
+                    p.CloseMainWindow();
+                    if (!p.WaitForExit(6000)) { p.Kill(); p.WaitForExit(3000); }
+                }
+                catch { }
+            }
+        }
+
+        /// <returns>true = hier weitermachen; false = die TEMP-Kopie hat übernommen (childExit = deren Exit-Code bei /quiet)</returns>
+        public static bool RelaunchFromTemp(string[] args, out string dir, out int childExit)
+        {
+            childExit = 0;
             if (args.Length >= 2 && args[0] == "/run")
             {
                 dir = args[1];
@@ -102,7 +159,10 @@ namespace WomMailSetup
             {
                 var tmp = Path.Combine(Path.GetTempPath(), "WomMail-Deinstallation-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
                 File.Copy(self, tmp);
-                Process.Start(new ProcessStartInfo(tmp, "/run \"" + dir + "\"") { UseShellExecute = false });
+                var extra = string.Concat(args.Select(a => " \"" + a + "\""));
+                var child = Process.Start(new ProcessStartInfo(tmp, "/run \"" + dir + "\"" + extra) { UseShellExecute = false });
+                // Bei /quiet auf die Kopie warten, damit der Aufrufer den echten Exit-Code bekommt
+                if (HasArg(args, "/quiet")) { child.WaitForExit(); childExit = child.ExitCode; }
                 return false;
             }
             catch
@@ -543,9 +603,9 @@ namespace WomMailSetup
             try
             {
 #if UNINSTALLER
-                await Task.Run(() => Uninstall(progress, deleteData));
+                await Task.Run(() => Uninstall(_dir, progress, deleteData));
 #else
-                await Task.Run(() => Install(progress, desktop));
+                await Task.Run(() => Install(_dir, progress, desktop));
 #endif
                 await Task.Delay(400);
                 _done = true;
@@ -566,13 +626,13 @@ namespace WomMailSetup
             finally { _working = false; }
         }
 
-        static void Report(IProgress<Tuple<int, string>> p, int percent, string text) => p.Report(Tuple.Create(percent, text));
+        static void Report(IProgress<Tuple<int, string>> p, int percent, string text) => p?.Report(Tuple.Create(percent, text));
 
 #if !UNINSTALLER
-        void Install(IProgress<Tuple<int, string>> p, bool desktop)
+        internal static void Install(string dir, IProgress<Tuple<int, string>> p, bool desktop)
         {
             Report(p, 2, "Ordner wird vorbereitet …");
-            Directory.CreateDirectory(_dir);
+            Directory.CreateDirectory(dir);
 
             var asm = Assembly.GetExecutingAssembly();
             var names = asm.GetManifestResourceNames().Where(n => n.StartsWith("payload/")).ToArray();
@@ -585,7 +645,7 @@ namespace WomMailSetup
             foreach (var n in names)
             {
                 var name = n.Substring("payload/".Length);
-                var target = Path.Combine(_dir, name);
+                var target = Path.Combine(dir, name);
                 var tmp = target + ".neu";
                 using (var src = asm.GetManifestResourceStream(n))
                 using (var dst = File.Create(tmp))
@@ -603,9 +663,9 @@ namespace WomMailSetup
             }
 
             Report(p, 88, "Verknüpfungen werden angelegt …");
-            var exe = Path.Combine(_dir, Info.ExeName);
+            var exe = Path.Combine(dir, Info.ExeName);
             Info.CreateShortcut(Info.StartMenuLink, exe, "E-Mail und Aufgaben", exe);
-            var guide = Path.Combine(_dir, Info.GuideFile);
+            var guide = Path.Combine(dir, Info.GuideFile);
             if (File.Exists(guide)) Info.CreateShortcut(Info.StartMenuGuideLink, guide, "Anleitung zu WomMail");
             if (desktop) Info.CreateShortcut(Info.DesktopLink, exe, "E-Mail und Aufgaben", exe);
             else Info.TryDelete(Info.DesktopLink);
@@ -617,8 +677,8 @@ namespace WomMailSetup
                 k.SetValue("DisplayVersion", Info.Version);
                 k.SetValue("Publisher", Info.Publisher);
                 k.SetValue("DisplayIcon", exe + ",0");
-                k.SetValue("InstallLocation", _dir);
-                k.SetValue("UninstallString", "\"" + Path.Combine(_dir, Info.UninstallExe) + "\"");
+                k.SetValue("InstallLocation", dir);
+                k.SetValue("UninstallString", "\"" + Path.Combine(dir, Info.UninstallExe) + "\"");
                 k.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
                 k.SetValue("EstimatedSize", (int)(total / 1024), RegistryValueKind.DWord);
                 k.SetValue("NoModify", 1, RegistryValueKind.DWord);
@@ -627,7 +687,7 @@ namespace WomMailSetup
             Report(p, 100, "Fertig.");
         }
 #else
-        void Uninstall(IProgress<Tuple<int, string>> p, bool deleteData)
+        internal static void Uninstall(string dir, IProgress<Tuple<int, string>> p, bool deleteData)
         {
             Report(p, 10, "Verknüpfungen werden entfernt …");
             Info.TryDelete(Info.StartMenuLink);
@@ -635,10 +695,10 @@ namespace WomMailSetup
             Info.TryDelete(Info.DesktopLink);
 
             Report(p, 35, "Programmdateien werden entfernt …");
-            if (Info.IsSafeAppDir(_dir)) Info.TryDeleteDir(_dir);
+            if (Info.IsSafeAppDir(dir)) Info.TryDeleteDir(dir);
             else
                 foreach (var f in new[] { Info.ExeName, Info.UninstallExe, Info.GuideFile })
-                    Info.TryDelete(Path.Combine(_dir, f));
+                    Info.TryDelete(Path.Combine(dir, f));
 
             Report(p, 65, "Zwischenspeicher wird geleert …");
             Info.TryDeleteDir(Info.CacheDir);
@@ -652,12 +712,12 @@ namespace WomMailSetup
             Report(p, 95, "Eintrag in Windows wird entfernt …");
             try { Registry.CurrentUser.DeleteSubKeyTree(Info.RegKey, false); } catch { }
 
-            if (Directory.Exists(_dir) && Info.IsSafeAppDir(_dir))
+            if (Directory.Exists(dir) && Info.IsSafeAppDir(dir))
                 throw new IOException("Einige Dateien sind noch in Benutzung. Bitte den PC neu starten und erneut versuchen.");
             Report(p, 100, "Fertig.");
         }
 
-        static void DeleteSelfLater()
+        internal static void DeleteSelfLater()
         {
             var self = Application.ExecutablePath;
             if (!self.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase)) return;

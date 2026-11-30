@@ -254,7 +254,7 @@
   <figure>
     <div class="mock setup">
       <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">WomMail installieren<div class="c"><span>–</span><span>✕</span></div></div>
-      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Installation · Version 1.2.0</span><small>CHRISTIAN POLLAK</small></div></div>
+      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Installation · Version 1.2.1</span><small>CHRISTIAN POLLAK</small></div></div>
       <div class="bodyx">
         <b class="t">Willkommen!</b>
         <p>Dieser Assistent installiert WomMail – Ihr einfaches Programm für E-Mail und Aufgaben. Es dauert nur wenige Sekunden, Administratorrechte sind nicht nötig.</p>
@@ -541,6 +541,12 @@
     <figcaption>Das Deinstallationsprogramm</figcaption>
   </figure>
   <div class="box warn"><strong>Persönliche Daten</strong>Nur wenn Sie den Haken setzen, werden Ihre Aufgaben und gespeicherten Kontozugänge gelöscht – das lässt sich nicht rückgängig machen. Ohne Haken ist nach einer erneuten Installation alles wieder da.</div>
+
+  <div class="box"><strong>Für IT-Betreuer: stille Installation</strong>
+    Ohne Fenster installieren, z. B. per Skript oder WomSetup: <code>WomMail-Setup-x64.exe /quiet</code>
+    (mit <code>/nodesktop</code> ohne Desktop-Verknüpfung). Entfernen: <code>Deinstallieren.exe /quiet</code>,
+    mit <code>/removedata</code> auch die persönlichen Daten. Exit-Code 0 = erfolgreich, 1 = Fehler;
+    das Protokoll steht in <code>%TEMP%\WomMail-Setup.log</code>. WomMail wird für den angemeldeten Benutzer installiert.</div>
 </section>
 
 <!-- ============================================================ 9 -->

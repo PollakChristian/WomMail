@@ -2,7 +2,13 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
-**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.2.0**
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.2.1**
+
+## Neu in Version 1.2.1
+
+- **Stille Installation** für IT-Betreuer und automatische Einrichtung: `WomMail-Setup-x64.exe /quiet` (optional `/nodesktop`), Entfernen mit `Deinstallieren.exe /quiet` (optional `/removedata`)
+- Exit-Code 0 = erfolgreich, 1 = Fehler; Protokoll in `%TEMP%\WomMail-Setup.log`
+- Ohne `/quiet` bleibt alles wie gewohnt mit Setup-Fenster
 
 ## Neu in Version 1.2.0
 
@@ -49,6 +55,8 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 Das Setup installiert ohne Administratorrechte nur für den angemeldeten Benutzer nach `%LOCALAPPDATA%\Programs\WomMail` und trägt WomMail unter *Einstellungen → Apps* ein.
 
 **Aktualisieren:** Einfach das Setup der neuen Version starten. Es erkennt die vorhandene Installation und ersetzt nur das Programm – Konten, Einstellungen und Aufgaben bleiben erhalten.
+
+**Stille Installation (für IT-Betreuer):** `WomMail-Setup-x64.exe /quiet` installiert ohne Fenster für den angemeldeten Benutzer, `/nodesktop` lässt die Desktop-Verknüpfung weg. `Deinstallieren.exe /quiet` entfernt WomMail ohne Rückfrage, `/removedata` löscht zusätzlich die persönlichen Daten. Ein geöffnetes WomMail wird dabei geschlossen.
 
 **Deinstallieren:** *Einstellungen → Apps → WomMail → Deinstallieren* (oder `Deinstallieren.exe` im Programmordner). Persönliche Daten werden nur gelöscht, wenn man das Häkchen „Auch meine persönlichen Daten löschen“ setzt.
 
