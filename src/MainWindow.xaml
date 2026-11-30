@@ -379,7 +379,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <Button Style="{StaticResource Outline}" Tag="&#xE723;" Content="{Binding Label}" Margin="0,0,8,6" Padding="10,5"
-                              ToolTip="Anhang speichern …" Click="Attachment_Click"/>
+                              ToolTip="Anhang prüfen, öffnen oder speichern …" Click="Attachment_Click"/>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

@@ -62,6 +62,8 @@ public class AppSettings
     public PdfAttachmentMode PdfAttachments { get; set; } = PdfAttachmentMode.Embed;
     public bool OpenPdfAfterSave { get; set; } = true;
     public string? LastPdfFolder { get; set; }
+    /// <summary>VirusTotal-API-Schlüssel (mit DPAPI verschlüsselt).</summary>
+    public string VirusTotalKey { get; set; } = "";
 }
 
 // ---------------------------------------------------------------- Aufgaben

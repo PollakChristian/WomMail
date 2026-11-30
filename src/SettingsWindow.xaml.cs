@@ -27,6 +27,30 @@ public partial class SettingsWindow : Window
             .FirstOrDefault(i => (string)i.Tag == s.RefreshMinutes.ToString()) ?? RefreshBox.Items[1];
         DataDirBox.Text = Storage.Dir;
         VersionText.Text = "Version " + (typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0");
+        VtKeyBox.Password = Secret.Unprotect(s.VirusTotalKey);
+        VtState.Text = VtKeyBox.Password.Length > 0 ? "Eingerichtet." : "Nicht eingerichtet – geprüft wird nur mit Microsoft Defender.";
+        VtState.Foreground = (System.Windows.Media.Brush)FindResource("InkSoft");
+    }
+
+    void VtSignup_Click(object sender, RoutedEventArgs e) => Shell.OpenUrl(VirusTotal.SignupUrl);
+
+    /// <summary>Testet den Schlüssel mit der harmlosen EICAR-Testdatei (nur deren Fingerabdruck).</summary>
+    async void TestVt_Click(object sender, RoutedEventArgs e)
+    {
+        var key = VtKeyBox.Password.Trim();
+        if (key.Length == 0) { SetVtState("Bitte zuerst einen Schlüssel eintragen.", false); return; }
+        SetVtState("Wird geprüft …", null);
+        var r = await VirusTotal.LookupAsync(VirusTotal.EicarSha256, key);
+        if (r.Verdict is ScanVerdict.Malicious or ScanVerdict.Suspicious or ScanVerdict.Clean)
+            SetVtState("Der Schlüssel funktioniert.", true);
+        else
+            SetVtState(r.Text, false);
+    }
+
+    void SetVtState(string text, bool? ok)
+    {
+        VtState.Text = text;
+        VtState.Foreground = (System.Windows.Media.Brush)FindResource(ok switch { true => "AccentDark", false => "Danger", _ => "InkSoft" });
     }
 
     void UpdateEmpty() => NoAccounts.Visibility = _accounts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -92,6 +116,7 @@ public partial class SettingsWindow : Window
         s.OutlookClientId = ClientIdBox.Text.Trim();
         s.LoadRemoteImages = RemoteBox.IsChecked == true;
         s.RefreshMinutes = int.TryParse((RefreshBox.SelectedItem as ComboBoxItem)?.Tag as string, out var m) ? m : 5;
+        s.VirusTotalKey = Secret.Protect(VtKeyBox.Password.Trim());
         try { Storage.SaveSettings(); }
         catch (Exception ex)
         {

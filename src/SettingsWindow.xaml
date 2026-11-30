@@ -81,6 +81,20 @@
           <TextBlock Style="{StaticResource Label}" Text="Anwendungs-ID (Client-ID)"/>
           <TextBox x:Name="ClientIdBox" Tag="z. B. 1a2b3c4d-1234-5678-9abc-def012345678" FontFamily="Consolas"/>
 
+          <TextBlock Style="{StaticResource SectionTitle}" Text="Anhänge prüfen (VirusTotal)" Margin="0,26,0,6"/>
+          <TextBlock Foreground="{StaticResource InkSoft}" TextWrapping="Wrap" LineHeight="19"
+                     Text="Vor dem Öffnen prüft WomMail jeden Anhang mit Microsoft Defender auf diesem PC. Mit einem kostenlosen VirusTotal-Schlüssel wird zusätzlich bei rund 70 Virenscannern nachgefragt – dabei wird nur ein Fingerabdruck der Datei gesendet, nicht ihr Inhalt. Die kostenlose Nutzung ist nur für private Zwecke erlaubt."/>
+          <TextBlock Style="{StaticResource Label}" Text="VirusTotal-API-Schlüssel (optional)"/>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Outline}" Tag="&#xE9D9;" Content="Testen" Margin="8,0,0,0" Click="TestVt_Click"/>
+            <PasswordBox x:Name="VtKeyBox" FontFamily="Consolas"/>
+          </DockPanel>
+          <DockPanel Margin="0,6,0,0">
+            <Button DockPanel.Dock="Left" Style="{StaticResource Ghost}" Tag="&#xE774;" Content="Kostenlosen Schlüssel holen"
+                    Padding="6,4" Margin="-6,0,8,0" Click="VtSignup_Click"/>
+            <TextBlock x:Name="VtState" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12"/>
+          </DockPanel>
+
           <TextBlock Style="{StaticResource SectionTitle}" Text="Allgemein" Margin="0,26,0,0"/>
           <TextBlock Style="{StaticResource Label}" Text="Automatisch auf neue E-Mails prüfen"/>
           <ComboBox x:Name="RefreshBox" Width="220" HorizontalAlignment="Left">

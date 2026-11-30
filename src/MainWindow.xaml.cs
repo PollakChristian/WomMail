@@ -87,6 +87,7 @@ public partial class MainWindow : Window
 
     async Task StartAsync()
     {
+        _ = Task.Run(AttachmentSafety.CleanupTemp);
         _ = InitWebAsync();
         BuildNav();
         UpdateRefreshTimer();
@@ -649,14 +650,10 @@ public partial class MainWindow : Window
     void Attachment_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is not AttachmentEntry a) return;
-        var dlg = new SaveFileDialog { FileName = a.Name, Title = "Anhang speichern" };
-        if (dlg.ShowDialog(this) != true) return;
-        try
-        {
-            a.SaveTo(dlg.FileName);
-            ShowToast($"Gespeichert: {Path.GetFileName(dlg.FileName)}");
-        }
-        catch (Exception ex) { ShowToast(ex.Message, true); }
+        // Jeder Anhang wird vor dem Öffnen/Speichern geprüft (Defender lokal + VirusTotal per Fingerabdruck)
+        var w = new AttachmentScanWindow(a) { Owner = this };
+        w.Saved += file => ShowToast($"Gespeichert: {Path.GetFileName(file)}");
+        w.ShowDialog();
     }
 
     // =====================================================================  E-Mail-Aktionen

@@ -2,7 +2,14 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
-**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.1.0**
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.2.0**
+
+## Neu in Version 1.2.0
+
+- **Anhänge werden vor dem Öffnen auf Viren geprüft** – mit Microsoft Defender direkt auf dem PC und optional mit VirusTotal (rund 70 Virenscanner)
+- An VirusTotal wird nur ein **Fingerabdruck** (SHA-256) gesendet, nicht der Inhalt; Hochladen nur nach ausdrücklicher Nachfrage
+- Gefährliche Anhänge und Programmdateien (.exe, .js, Makro-Dokumente …) lassen sich nicht direkt öffnen
+- Geöffnete Anhänge werden als „aus dem Internet“ markiert – Office öffnet sie in der geschützten Ansicht
 
 ## Neu in Version 1.1.0
 
@@ -19,7 +26,7 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 - Mehrere Konten: IMAP (GMX, WEB.DE, T-Online, Gmail, iCloud, eigene Domain …) und Outlook (Outlook.com, Hotmail, Live, Microsoft 365)
 - Ordner anzeigen, E-Mails lesen, suchen, als gelesen/ungelesen markieren, löschen (in den Papierkorb)
 - Neue E-Mail, Antworten, Allen antworten, Weiterleiten – mit Dateianhängen und Signatur
-- Anhänge speichern
+- Anhänge **vor dem Öffnen auf Viren prüfen** (Microsoft Defender + optional VirusTotal), dann öffnen oder speichern
 - **E-Mail als PDF speichern** – Anhänge wahlweise in die PDF einbetten, separat in einen Ordner daneben ablegen oder weglassen
 - Externe Bilder werden zum Schutz der Privatsphäre blockiert (Lesebestätigungen per Zählpixel), Skripte in E-Mails sind immer aus
 - Automatische Prüfung auf neue E-Mails (einstellbar)
@@ -65,6 +72,23 @@ Gut zu wissen:
 - Lässt sich ein Anhang einmal nicht einbetten, speichert WomMail die PDF trotzdem und legt die Anhänge in den Ordner daneben.
 - Benötigt die Windows-Komponente „Microsoft Edge WebView2“ (in Windows 10/11 enthalten).
 
+## Anhänge prüfen (Microsoft Defender + VirusTotal)
+
+Ein Klick auf einen Anhang öffnet zuerst die Prüfung. Erst danach lässt er sich öffnen oder speichern.
+
+| Prüfung | Was passiert | Daten |
+|---|---|---|
+| **Microsoft Defender** | Der in Windows eingebaute Virenschutz prüft die Datei | bleibt auf dem PC |
+| **VirusTotal** (optional) | Abfrage, ob die Datei bei rund 70 Virenscannern als gefährlich bekannt ist | nur der SHA-256-Fingerabdruck |
+
+Ergebnis:
+- **Keine Gefahr gefunden** – „Öffnen“ ist freigegeben.
+- **Unbekannt** – VirusTotal kennt die Datei nicht (bei persönlichen Dokumenten normal); hat Defender nichts gefunden, kann sie geöffnet werden. Auf Wunsch lässt sie sich zu VirusTotal hochladen – erst nach einer deutlichen Warnung, weil hochgeladene Dateien für Sicherheitsfirmen einsehbar werden.
+- **Gefährlich** – „Öffnen“ ist gesperrt, Speichern nur nach Rückfrage.
+- **Programmdateien** (.exe, .js, .vbs, .bat, Makro-Dokumente wie .docm/.xlsm …) werden grundsätzlich nicht direkt geöffnet.
+
+**VirusTotal einrichten:** Kostenloses Konto unter <https://www.virustotal.com/gui/join-us> anlegen, im Profil den **API key** kopieren und in WomMail unter *Konten & Einstellungen → Anhänge prüfen* einfügen, **Testen**, speichern. Der Schlüssel wird mit Windows-DPAPI verschlüsselt gespeichert. Die kostenlose API erlaubt 4 Abfragen pro Minute und 500 pro Tag und ist laut VirusTotal nur für nicht-kommerzielle Nutzung gedacht.
+
 ## IMAP-Konto einrichten
 
 *Konten & Einstellungen → IMAP-Konto hinzufügen*, E-Mail-Adresse eingeben – die Servereinstellungen bekannter Anbieter werden automatisch eingetragen. Mit **Verbindung testen** prüfen, dann speichern.
@@ -97,10 +121,10 @@ Microsoft erlaubt bei Outlook.com und Microsoft 365 keine Anmeldung mit Passwort
 | Was | Ort |
 |---|---|
 | Programm | `%LOCALAPPDATA%\Programs\WomMail` |
-| Einstellungen, Konten (Passwörter mit Windows-DPAPI verschlüsselt), PDF-Voreinstellungen | `%APPDATA%\WomMail\settings.json` |
+| Einstellungen, Konten (Passwörter mit Windows-DPAPI verschlüsselt), PDF-Voreinstellungen, VirusTotal-Schlüssel | `%APPDATA%\WomMail\settings.json` |
 | Aufgaben | `%APPDATA%\WomMail\tasks.json` |
 | Microsoft-Anmeldung (verschlüsselt) | `%APPDATA%\WomMail\msal.cache` |
-| Zwischenspeicher der E-Mail-Ansicht | `%LOCALAPPDATA%\WomMail` |
+| Zwischenspeicher der E-Mail-Ansicht, zuletzt geöffnete Anhänge (nach 2 Tagen gelöscht) | `%LOCALAPPDATA%\WomMail` |
 
 E-Mails selbst bleiben auf dem Server (IMAP) – WomMail speichert keine Kopien. Zum Sichern der Aufgaben genügt es, `tasks.json` zu kopieren.
 
