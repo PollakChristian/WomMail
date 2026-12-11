@@ -6,8 +6,8 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 
 ## Neu in Version 1.3.0
 
-- **Automatische Updates:** WomMail sucht beim Start (höchstens einmal am Tag) nach einer neuen Version und installiert sie nach Rückfrage. Von Hand: Einstellungen → „Nach Updates suchen“
-- Updates sind digital signiert und werden vor der Installation geprüft
+- **Automatische Updates:** WomMail sucht beim Start (höchstens einmal am Tag) nach einer neuen Version und installiert sie nach Rückfrage. Von Hand: **Konten & Einstellungen** → links unter der Versionsnummer „Nach Updates suchen“
+- Updates sind digital signiert und werden vor der Installation geprüft. Konten, Einstellungen und Aufgaben bleiben erhalten
 - Wer 1.2.1 oder älter hat, installiert 1.3.0 einmal von Hand. Danach kommen alle Versionen automatisch
 
 ## Neu in Version 1.2.1
@@ -52,15 +52,15 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 
 ## Installation
 
-1. Unter **[Releases](../../releases/latest)** das passende Setup herunterladen:
-   - `WomMail-Setup-x64.exe` – normale PCs (Intel/AMD)
-   - `WomMail-Setup-arm64.exe` – ARM-Geräte (Snapdragon, Parallels auf dem Mac)
+1. Das passende Setup herunterladen (unter **[Releases](../../releases/latest)** oder direkt von der Website):
+   - `WomMail-Setup-x64.exe` – normale PCs (Intel/AMD) · [neueste Version](https://www.it-pollak.com/updates/neueste.php?p=wommail)
+   - `WomMail-Setup-arm64.exe` – ARM-Geräte (Snapdragon, Parallels auf dem Mac) · [neueste Version](https://www.it-pollak.com/updates/neueste.php?p=wommail&a=arm64)
 2. Setup starten und den Anweisungen folgen. Erscheint „Der Computer wurde durch Windows geschützt“, auf **Weitere Informationen → Trotzdem ausführen** klicken (das Programm ist noch nicht digital signiert).
 3. Fertig – WomMail steht im Startmenü (und auf Wunsch auf dem Desktop), die Anleitung unter „WomMail – Anleitung“.
 
 Das Setup installiert ohne Administratorrechte nur für den angemeldeten Benutzer nach `%LOCALAPPDATA%\Programs\WomMail` und trägt WomMail unter *Einstellungen → Apps* ein.
 
-**Aktualisieren:** Einfach das Setup der neuen Version starten. Es erkennt die vorhandene Installation und ersetzt nur das Programm – Konten, Einstellungen und Aufgaben bleiben erhalten.
+**Aktualisieren:** geschieht ab Version 1.3.0 automatisch. Beim Start wird höchstens einmal am Tag nach einer neuen Version gesucht; gibt es eine, fragt WomMail nach, lädt sie herunter, installiert sie und startet neu. Von Hand: **Konten & Einstellungen** → „Nach Updates suchen“ – dort lässt sich die automatische Suche auch abschalten. Konten, Einstellungen und Aufgaben bleiben erhalten. Alternativ einfach das Setup der neuen Version starten.
 
 **Stille Installation (für IT-Betreuer):** `WomMail-Setup-x64.exe /quiet` installiert ohne Fenster für den angemeldeten Benutzer, `/nodesktop` lässt die Desktop-Verknüpfung weg. `Deinstallieren.exe /quiet` entfernt WomMail ohne Rückfrage, `/removedata` löscht zusätzlich die persönlichen Daten. Ein geöffnetes WomMail wird dabei geschlossen.
 
@@ -139,8 +139,11 @@ Microsoft erlaubt bei Outlook.com und Microsoft 365 keine Anmeldung mit Passwort
 | Aufgaben | `%APPDATA%\WomMail\tasks.json` |
 | Microsoft-Anmeldung (verschlüsselt) | `%APPDATA%\WomMail\msal.cache` |
 | Zwischenspeicher der E-Mail-Ansicht, zuletzt geöffnete Anhänge (nach 2 Tagen gelöscht) | `%LOCALAPPDATA%\WomMail` |
+| Update-Einstellung und Zeitpunkt der letzten Suche | `%APPDATA%\WomMail\update.json` |
 
 E-Mails selbst bleiben auf dem Server (IMAP) – WomMail speichert keine Kopien. Zum Sichern der Aufgaben genügt es, `tasks.json` zu kopieren.
+
+**Update-Prüfung:** Außer zu Ihren E-Mail-Servern (und auf Wunsch zu VirusTotal) verbindet sich WomMail nur mit `https://www.it-pollak.com/updates/wommail/version.json` (höchstens einmal am Tag) und lädt von dort gegebenenfalls das neue Setup. Dabei werden keine Angaben zu Ihnen, Ihren Konten oder E-Mails mitgeschickt – der Server sieht nur, wie bei jedem Webseiten-Abruf, die IP-Adresse.
 
 ## Selbst bauen
 
@@ -157,17 +160,18 @@ Projektaufbau:
 - `setup/` – Installations- und Deinstallationsprogramm (.NET Framework 4.8, in Windows enthalten)
 - `installer/` – Quelle der bebilderten Anleitung
 
+## Neue Version veröffentlichen (automatische Updates)
+
+1. `<Version>` in `src/WomMail.csproj` erhöhen und oben einen Abschnitt „Neu in Version …“ ergänzen.
+2. `DOTNET=/pfad/zu/dotnet ./veroeffentlichen.sh "Was ist neu"` – baut, signiert `version.json` mit `~/.wom-update/privat.pem`
+   und lädt Setups und `version.json` per SFTP nach `it-pollak.com/updates/wommail/` (`--probe` = nur vorbereiten).
+3. Release auf GitHub anlegen (Setups + Anleitung.pdf).
+
+Ablauf beim Benutzer (`src/Services/Aktualisierung.cs`): Signatur prüfen (ECDSA P-256, öffentlicher Schlüssel im Code) → neuere Version?
+→ Rückfrage → passendes Setup (x64/arm64) laden → SHA-256 prüfen → `WomMail-Setup-<Version>-<arch>.exe /update /pid <PID> /start WomMail.exe`.
+Das Setup wartet, bis WomMail geschlossen ist (beendet nichts ohne Rückfrage), installiert still und startet WomMail neu.
+
 ## Lizenz
 
 © 2026 Christian Pollak – alle Rechte vorbehalten. Details und verwendete Fremdbibliotheken siehe [LICENSE](LICENSE).
 
-## Automatische Updates
-
-WomMail sucht beim Start höchstens einmal am Tag nach einer neuen Version (von Hand: Einstellungen → „Nach Updates suchen“).
-Die Datei `https://www.it-pollak.com/updates/wommail/version.json` ist mit `~/.wom-update/privat.pem` signiert,
-und das Programm akzeptiert nur Updates mit gültiger Signatur und passender SHA-256-Prüfsumme. Nach der Bestätigung durch den Benutzer startet
-`WomMail-Setup-<Version>-<arch>.exe /update /pid <PID> /start <Programm.exe>`. Das Setup wartet, bis alle Fenster geschlossen sind
-(beendet nichts ohne Rückfrage), installiert still und startet das Programm neu.
-
-Neue Version verteilen: `<Version>` in `src/WomMail.csproj` erhöhen, dann `DOTNET=… ./veroeffentlichen.sh "Was ist neu"` ausführen
-(baut, signiert, lädt per SFTP zu Strato hoch; `--probe` = nur vorbereiten). Den privaten Schlüssel unbedingt sichern.
