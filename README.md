@@ -2,7 +2,13 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
-**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.2.1**
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.3.0**
+
+## Neu in Version 1.3.0
+
+- **Automatische Updates:** WomMail sucht beim Start (höchstens einmal am Tag) nach einer neuen Version und installiert sie nach Rückfrage. Von Hand: Einstellungen → „Nach Updates suchen“
+- Updates sind digital signiert und werden vor der Installation geprüft
+- Wer 1.2.1 oder älter hat, installiert 1.3.0 einmal von Hand. Danach kommen alle Versionen automatisch
 
 ## Neu in Version 1.2.1
 
