@@ -54,6 +54,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loaded += async (_, _) => await Aktualisierung.BeimStartAsync(this);
 
         NavList.ItemsSource = _nav;
         _msgView = CollectionViewSource.GetDefaultView(_messages);

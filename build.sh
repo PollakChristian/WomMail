@@ -13,6 +13,8 @@ DOTNET="${DOTNET:-dotnet}"
 ARCHS="${ARCHS:-x64 arm64}"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 WORK="$PWD/obj/pack"
+# Versionsnummer steht nur in src/WomMail.csproj – das Setup übernimmt sie (wichtig für die Update-Prüfung)
+VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/WomMail.csproj | head -1)"
 
 rm -rf dist "$WORK"
 mkdir -p dist "$WORK"
@@ -39,7 +41,7 @@ for B in "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
 done
 
 # 2) Deinstallationsprogramm (.NET Framework 4.8, für alle Architekturen gleich)
-"$DOTNET" build setup/WomMail.Setup.csproj -c Release -p:SetupMode=Uninstall \
+"$DOTNET" build setup/WomMail.Setup.csproj -c Release -p:SetupMode=Uninstall -p:Version="$VERSION" \
   -p:IntermediateOutputPath="$WORK/obj-uninstall/" -o "$WORK/uninstall" -v quiet -nologo
 
 # 3) Pro Architektur: WomMail veröffentlichen und ins Setup einbetten
@@ -50,7 +52,7 @@ for ARCH in $ARCHS; do
   cp "$WORK/uninstall/Deinstallieren.exe" dist/Anleitung.html "$PAYLOAD/"
   [ -f outlook-client-id.txt ] && cp outlook-client-id.txt "$PAYLOAD/"
 
-  "$DOTNET" build setup/WomMail.Setup.csproj -c Release -p:SetupMode=Install -p:PayloadDir="$PAYLOAD" \
+  "$DOTNET" build setup/WomMail.Setup.csproj -c Release -p:SetupMode=Install -p:Version="$VERSION" -p:PayloadDir="$PAYLOAD" \
     -p:IntermediateOutputPath="$WORK/obj-setup-$ARCH/" -o "$WORK/setup-$ARCH" -v quiet -nologo
   cp "$WORK/setup-$ARCH/WomMail-Setup.exe" "dist/WomMail-Setup-$ARCH.exe"
   echo "Fertig: dist/WomMail-Setup-$ARCH.exe"

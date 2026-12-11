@@ -154,3 +154,14 @@ Projektaufbau:
 ## Lizenz
 
 © 2026 Christian Pollak – alle Rechte vorbehalten. Details und verwendete Fremdbibliotheken siehe [LICENSE](LICENSE).
+
+## Automatische Updates
+
+WomMail sucht beim Start höchstens einmal am Tag nach einer neuen Version (von Hand: Einstellungen → „Nach Updates suchen“).
+Die Datei `https://www.it-pollak.com/updates/wommail/version.json` ist mit `~/.wom-update/privat.pem` signiert,
+und das Programm akzeptiert nur Updates mit gültiger Signatur und passender SHA-256-Prüfsumme. Nach der Bestätigung durch den Benutzer startet
+`WomMail-Setup-<Version>-<arch>.exe /update /pid <PID> /start <Programm.exe>`. Das Setup wartet, bis alle Fenster geschlossen sind
+(beendet nichts ohne Rückfrage), installiert still und startet das Programm neu.
+
+Neue Version verteilen: `<Version>` in `src/WomMail.csproj` erhöhen, dann `DOTNET=… ./veroeffentlichen.sh "Was ist neu"` ausführen
+(baut, signiert, lädt per SFTP zu Strato hoch; `--probe` = nur vorbereiten). Den privaten Schlüssel unbedingt sichern.

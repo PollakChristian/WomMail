@@ -27,6 +27,7 @@ public partial class SettingsWindow : Window
             .FirstOrDefault(i => (string)i.Tag == s.RefreshMinutes.ToString()) ?? RefreshBox.Items[1];
         DataDirBox.Text = Storage.Dir;
         VersionText.Text = "Version " + (typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0");
+        UpdateAuto.IsChecked = Aktualisierung.Zustand.Laden().Automatisch;
         VtKeyBox.Password = Secret.Unprotect(s.VirusTotalKey);
         VtState.Text = VtKeyBox.Password.Length > 0 ? "Eingerichtet." : "Nicht eingerichtet – geprüft wird nur mit Microsoft Defender.";
         VtState.Foreground = (System.Windows.Media.Brush)FindResource("InkSoft");
@@ -108,6 +109,15 @@ public partial class SettingsWindow : Window
     }
 
     void OpenData_Click(object sender, RoutedEventArgs e) => Shell.OpenFolder(Storage.Dir);
+
+    async void UpdateSuchen_Click(object sender, RoutedEventArgs e) => await Aktualisierung.SuchenAsync(this);
+
+    void UpdateAuto_Click(object sender, RoutedEventArgs e)
+    {
+        var z = Aktualisierung.Zustand.Laden();
+        z.Automatisch = UpdateAuto.IsChecked == true;
+        z.Speichern();
+    }
 
     async void Save_Click(object sender, RoutedEventArgs e)
     {

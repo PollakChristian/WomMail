@@ -28,6 +28,11 @@
         <TextBlock Foreground="#AFC0D2" TextWrapping="Wrap" FontSize="12" LineHeight="18"
                    Text="E-Mail und Aufgaben – einfach und sicher. Passwörter werden verschlüsselt nur auf diesem PC gespeichert."/>
         <TextBlock x:Name="VersionText" Foreground="#7F93AA" FontSize="11" Margin="0,14,0,0"/>
+        <TextBlock Margin="0,6,0,0" FontSize="11">
+          <Hyperlink Foreground="#AFC0D2" Click="UpdateSuchen_Click">Nach Updates suchen</Hyperlink>
+        </TextBlock>
+        <CheckBox x:Name="UpdateAuto" Foreground="#AFC0D2" FontSize="11" Margin="0,8,0,0" Click="UpdateAuto_Click"
+                  Content="Automatisch nach Updates suchen"/>
       </StackPanel>
     </Grid>
 
