@@ -2,7 +2,12 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
-**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.3.0**
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.4.0**
+
+## Neu in Version 1.4.0
+
+- Läuft jetzt auf **.NET 10** (Langzeit-Support bis November 2028). Der Support für .NET 8 endete im November 2026
+- Microsoft-Pakete auf den aktuellen Stand gebracht. Kommt automatisch per Update, an der Bedienung ändert sich nichts
 
 ## Neu in Version 1.3.0
 
@@ -147,7 +152,7 @@ E-Mails selbst bleiben auf dem Server (IMAP) – WomMail speichert keine Kopien.
 
 ## Selbst bauen
 
-Benötigt das .NET 8 SDK (läuft auch auf dem Mac):
+Benötigt das .NET 10 SDK (läuft auch auf dem Mac):
 
 ```bash
 ./build.sh
@@ -156,7 +161,7 @@ Benötigt das .NET 8 SDK (läuft auch auf dem Mac):
 Ergebnis: `dist/WomMail-Setup-x64.exe`, `dist/WomMail-Setup-arm64.exe`, `dist/Anleitung.html/.pdf` und `dist/WomMail-Paket.zip` (eigenständig, keine .NET-Installation auf dem Ziel-PC nötig).
 
 Projektaufbau:
-- `src/` – WPF-Anwendung (.NET 8) mit MailKit (IMAP/SMTP), MSAL (Microsoft-Anmeldung), WebView2 (Anzeige und PDF-Druck) und PDFsharp (Anhänge in PDF einbetten)
+- `src/` – WPF-Anwendung (.NET 10) mit MailKit (IMAP/SMTP), MSAL (Microsoft-Anmeldung), WebView2 (Anzeige und PDF-Druck) und PDFsharp (Anhänge in PDF einbetten)
 - `setup/` – Installations- und Deinstallationsprogramm (.NET Framework 4.8, in Windows enthalten)
 - `installer/` – Quelle der bebilderten Anleitung
 

@@ -4,7 +4,7 @@
 #   dist/WomMail-Setup-arm64.exe  Installationsprogramm für ARM-PCs (Snapdragon, Parallels auf Apple Silicon)
 #   dist/Anleitung.html / .pdf    bebilderte Anleitung (PDF nur, wenn Edge oder Chrome vorhanden ist)
 #   dist/WomMail-Paket.zip        alles zusammen (z. B. zum Verschicken – .exe-Dateien werden oft blockiert)
-# Benötigt das .NET 8 SDK. Eigener Pfad zu dotnet:  DOTNET=/pfad/zu/dotnet ./build.sh
+# Benötigt das .NET 10 SDK. Eigener Pfad zu dotnet:  DOTNET=/pfad/zu/dotnet ./build.sh
 # Nur eine Architektur:  ARCHS=arm64 ./build.sh
 # Outlook-App-ID für alle Nutzer vorbelegen:  echo "<Client-ID>" > outlook-client-id.txt
 set -euo pipefail
