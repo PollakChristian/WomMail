@@ -218,7 +218,7 @@ public sealed class MailboxClient : IDisposable
         else
         {
             await f.StoreAsync(id, new StoreFlagsRequest(StoreAction.Add, MessageFlags.Deleted) { Silent = true });
-            if (c.Capabilities.HasFlag(ImapCapabilities.UidPlus)) await f.ExpungeAsync(new[] { id });
+            if (c.Capabilities.Contains(ImapCapability.UidPlus)) await f.ExpungeAsync(new[] { id });
             else await f.ExpungeAsync();
         }
     });

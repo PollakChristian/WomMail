@@ -11,7 +11,7 @@
     <AssemblyName>WomMail</AssemblyName>
     <RootNamespace>WomMail</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.4.0</Version>
+    <Version>1.4.1</Version>
     <Company>Christian Pollak</Company>
     <Product>WomMail</Product>
     <Description>WomMail – E-Mail und Aufgaben</Description>
@@ -29,11 +29,11 @@
 
   <ItemGroup>
     <Using Include="System.IO" />
-    <PackageReference Include="MailKit" Version="4.18.2" />
+    <PackageReference Include="MailKit" Version="5.1.0" />
     <PackageReference Include="PDFsharp" Version="6.2.4" />
-    <PackageReference Include="Microsoft.Identity.Client" Version="4.66.2" />
-    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.66.2" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2849.39" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.93.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
   </ItemGroup>
 </Project>
