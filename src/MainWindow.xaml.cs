@@ -179,7 +179,8 @@ public partial class MainWindow : Window
     void UpdateTitle()
     {
         var total = _nav.Where(n => n.Folder?.Role == FolderRole.Inbox).Sum(n => n.Count);
-        Title = total > 0 ? $"WomMail ({total} ungelesen)" : "WomMail";
+        var name = "WomMail " + typeof(App).Assembly.GetName().Version?.ToString(3);
+        Title = total > 0 ? $"{name} ({total} ungelesen)" : name;
     }
 
     void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
