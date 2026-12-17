@@ -2,7 +2,11 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
-**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.4.1**
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.4.2**
+
+## Neu in Version 1.4.2
+
+- Neues Programmsymbol im Stil der anderen Wom-Programme: Wombat-Schild mit orangem Kärtchen (Briefumschlag und Haken für Aufgaben) – auf dem Desktop, im Startmenü, in der Taskleiste und unter „Apps“
 
 ## Neu in Version 1.4.1
 

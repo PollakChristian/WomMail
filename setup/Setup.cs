@@ -680,6 +680,9 @@ namespace WomMailSetup
         static void Report(IProgress<Tuple<int, string>> p, int percent, string text) => p?.Report(Tuple.Create(percent, text));
 
 #if !UNINSTALLER
+        [DllImport("shell32.dll")]
+        static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, IntPtr item2);
+
         internal static void Install(string dir, IProgress<Tuple<int, string>> p, bool desktop)
         {
             Report(p, 2, "Ordner wird vorbereitet …");
@@ -735,6 +738,9 @@ namespace WomMailSetup
                 k.SetValue("NoModify", 1, RegistryValueKind.DWord);
                 k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             }
+            // Windows anweisen, Symbole neu zu laden – sonst zeigen Desktop und Startmenü nach
+            // einem Update evtl. noch das alte Programmsymbol aus dem Zwischenspeicher.
+            try { SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0x1000 /* SHCNF_FLUSH */, IntPtr.Zero, IntPtr.Zero); } catch { }
             Report(p, 100, "Fertig.");
         }
 #else
