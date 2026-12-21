@@ -25,9 +25,11 @@ perl -MMIME::Base64 -pe '
     local $/;
     open my $f, "<:raw", "src/Assets/logo-shield.png" or die; $L = encode_base64(<$f>, "");
     open my $g, "<:raw", "src/Assets/logo-full.jpg" or die;   $F = encode_base64(<$g>, "");
+    open my $m, "<:raw", "src/Assets/mail-256.png" or die;    $M = encode_base64(<$m>, "");
   }
   s{\.\./src/Assets/logo-shield\.png}{data:image/png;base64,$L}g;
   s{\.\./src/Assets/logo-full\.jpg}{data:image/jpeg;base64,$F}g;
+  s{\.\./src/Assets/mail-256\.png}{data:image/png;base64,$M}g;
 ' installer/Anleitung.src.html > dist/Anleitung.html
 
 for B in "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
