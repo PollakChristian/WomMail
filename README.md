@@ -56,6 +56,7 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 
 **E-Mail**
 - Mehrere Konten: IMAP (GMX, WEB.DE, T-Online, Gmail, iCloud, eigene Domain …) und Outlook (Outlook.com, Hotmail, Live, Microsoft 365)
+- **Server werden automatisch erkannt** – E-Mail-Adresse eingeben, IMAP/SMTP, Ports, Verschlüsselung und Benutzername werden eingetragen (auch bei eigenen Domains)
 - Ordner anzeigen, E-Mails lesen, suchen, als gelesen/ungelesen markieren, löschen (in den Papierkorb)
 - Neue E-Mail, Antworten, Allen antworten, Weiterleiten – mit Dateianhängen und Signatur
 - Anhänge **vor dem Öffnen auf Viren prüfen** (Microsoft Defender + optional VirusTotal), dann öffnen oder speichern
@@ -67,6 +68,10 @@ Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design 
 - Ansichten: Heute, Geplant, Wichtig, Alle, Erledigt
 - Fälligkeitsdatum, Stern für „wichtig“, Notizen
 - **„Als Aufgabe“**: aus einer E-Mail mit einem Klick eine Aufgabe machen
+
+**Allgemein**
+- **Automatische Updates** – digital signiert, nach Rückfrage; Konten und Aufgaben bleiben erhalten
+- Stille Installation für IT-Betreuer (`/quiet`)
 
 **Tastenkürzel:** `Strg+N` neue E-Mail · `Strg+R` antworten · `F5` aktualisieren · `Entf` löschen · `Strg+Enter` senden · `Strg+T` neue Aufgabe · `Strg+P` als PDF speichern
 
@@ -179,7 +184,18 @@ Microsoft erlaubt bei Outlook.com und Microsoft 365 keine Anmeldung mit Passwort
 
 E-Mails selbst bleiben auf dem Server (IMAP) – WomMail speichert keine Kopien. Zum Sichern der Aufgaben genügt es, `tasks.json` zu kopieren.
 
-**Update-Prüfung:** Außer zu Ihren E-Mail-Servern (und auf Wunsch zu VirusTotal) verbindet sich WomMail nur mit `https://www.it-pollak.com/updates/wommail/version.json` (höchstens einmal am Tag) und lädt von dort gegebenenfalls das neue Setup. Dabei werden keine Angaben zu Ihnen, Ihren Konten oder E-Mails mitgeschickt – der Server sieht nur, wie bei jedem Webseiten-Abruf, die IP-Adresse.
+**Welche Verbindungen WomMail aufbaut:**
+
+| Wohin | Wann | Was wird gesendet |
+|---|---|---|
+| Ihre E-Mail-Server (IMAP/SMTP) bzw. Microsoft | beim Abrufen und Senden | Ihre Anmeldung und E-Mails – wie bei jedem E-Mail-Programm |
+| Server Ihres E-Mail-Anbieters (`autoconfig.<domain>`) | nur beim Einrichten eines Kontos, wenn die Domain nicht in der eingebauten Datenbank steht | die E-Mail-Adresse |
+| `autoconfig.thunderbird.net` (Mozilla) | ebenso, falls der Anbieter keine Selbstauskunft hat | nur die Domain (z. B. `ihre-firma.de`) |
+| Ihr DNS-Server und mögliche Mailserver der Domain | ebenso, als letzte Schritte (MX-Abfrage, Ausprobieren) | DNS-Abfrage bzw. Verbindungsaufbau ohne Anmeldung |
+| VirusTotal | nur wenn eingerichtet, beim Prüfen eines Anhangs | nur der SHA-256-Fingerabdruck; die Datei selbst nur nach ausdrücklicher Bestätigung |
+| `https://www.it-pollak.com/updates/wommail/` | höchstens einmal am Tag | nichts außer der üblichen IP-Adresse; ggf. Download des neuen Setups |
+
+Für die bekannten Anbieter (GMX, WEB.DE, T-Online, Gmail, Strato … – rund 960 Domains) findet die Servererkennung alles offline in der eingebauten Datenbank; dann wird nichts gesendet. Externe Bilder in E-Mails werden standardmäßig nicht geladen.
 
 ## Selbst bauen
 
@@ -192,14 +208,16 @@ Benötigt das .NET 10 SDK (läuft auch auf dem Mac):
 Ergebnis: `dist/WomMail-Setup-x64.exe`, `dist/WomMail-Setup-arm64.exe`, `dist/Anleitung.html/.pdf` und `dist/WomMail-Paket.zip` (eigenständig, keine .NET-Installation auf dem Ziel-PC nötig).
 
 Projektaufbau:
+- `src/` – WPF-Anwendung (.NET 10) mit MailKit (IMAP/SMTP), MSAL (Microsoft-Anmeldung), WebView2 (Anzeige und PDF-Druck), PDFsharp (Anhänge in PDF einbetten) und DnsClient (MX-Abfrage bei der Servererkennung)
 - `src/AutoConfig/ispdb/` – Anbieter-Datenbank für die Servererkennung (Thunderbird ISPDB, MPL-2.0)
-- `src/` – WPF-Anwendung (.NET 10) mit MailKit (IMAP/SMTP), MSAL (Microsoft-Anmeldung), WebView2 (Anzeige und PDF-Druck) und PDFsharp (Anhänge in PDF einbetten)
 - `setup/` – Installations- und Deinstallationsprogramm (.NET Framework 4.8, in Windows enthalten)
 - `installer/` – Quelle der bebilderten Anleitung
+- `tools/update-ispdb.sh` – Anbieter-Datenbank auf den neuesten Stand bringen (vor einem Release)
+- `tools/make-icon.py` – Programmsymbol im Wom-Stil neu erzeugen (`src/Assets/app.ico`)
 
 ## Neue Version veröffentlichen (automatische Updates)
 
-1. `<Version>` in `src/WomMail.csproj` erhöhen und oben einen Abschnitt „Neu in Version …“ ergänzen.
+1. Optional `./tools/update-ispdb.sh` (neueste Anbieter-Datenbank). Dann `<Version>` in `src/WomMail.csproj` erhöhen und oben einen Abschnitt „Neu in Version …“ ergänzen.
 2. `DOTNET=/pfad/zu/dotnet ./veroeffentlichen.sh "Was ist neu"` – baut, signiert `version.json` mit `~/.wom-update/privat.pem`
    und lädt Setups und `version.json` per SFTP nach `it-pollak.com/updates/wommail/` (`--probe` = nur vorbereiten).
 3. Release auf GitHub anlegen (Setups + Anleitung.pdf).
@@ -211,4 +229,6 @@ Das Setup wartet, bis WomMail geschlossen ist (beendet nichts ohne Rückfrage), 
 ## Lizenz
 
 © 2026 Christian Pollak – alle Rechte vorbehalten. Details und verwendete Fremdbibliotheken siehe [LICENSE](LICENSE).
+
+Die mitgelieferte Anbieter-Datenbank stammt unverändert aus [Mozilla Thunderbird ISPDB](https://github.com/thunderbird/autoconfig) und steht unter der Mozilla Public License 2.0 ([Lizenztext](src/AutoConfig/ISPDB-LICENSE.txt)); sie liegt auch jeder Installation als `Lizenz-Anbieterdatenbank-MPL-2.0.txt` bei.
 
