@@ -20,4 +20,11 @@ Verwendete Fremdbibliotheken (eigene Lizenzen, unverändert eingebunden):
   - Microsoft Authentication Library (MIT-Lizenz) https://github.com/AzureAD/microsoft-authentication-library-for-dotnet
   - Microsoft Edge WebView2 SDK (Microsoft-Lizenz) https://www.nuget.org/packages/Microsoft.Web.WebView2
   - PDFsharp (MIT-Lizenz)                        https://github.com/empira/PDFsharp
+  - DnsClient.NET (Apache-2.0-Lizenz)            https://github.com/MichaCo/DnsClient.NET
   - .NET Runtime (MIT-Lizenz)                    https://github.com/dotnet/runtime
+
+Mitgelieferte Daten:
+  - Anbieter-Datenbank für die automatische Servererkennung: Mozilla Thunderbird ISPDB
+    (Mozilla Public License 2.0, unverändert, Quelle: https://github.com/thunderbird/autoconfig).
+    Die Dateien liegen im Quelltext unter src/AutoConfig/ispdb/, der Lizenztext unter
+    src/AutoConfig/ISPDB-LICENSE.txt.

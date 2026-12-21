@@ -2,7 +2,14 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
-**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.4.2**
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.5.0**
+
+## Neu in Version 1.5.0
+
+- **Server werden automatisch erkannt** – wie bei Thunderbird: E-Mail-Adresse eingeben, WomMail trägt IMAP- und SMTP-Server, Ports, Verschlüsselung und den richtigen Benutzernamen selbst ein
+- Eingebaute Anbieter-Datenbank mit rund 960 Domains (Thunderbird-ISPDB), funktioniert auch offline
+- Auch eigene Domains werden erkannt (z. B. bei Strato, IONOS, Google oder Microsoft 365) – über die Selbstauskunft des Anbieters, den MX-Eintrag oder durch Ausprobieren
+- Neuer Knopf **„Server automatisch suchen“** im Konto-Fenster
 
 ## Neu in Version 1.4.2
 
@@ -118,7 +125,23 @@ Ergebnis:
 
 ## IMAP-Konto einrichten
 
-*Konten & Einstellungen → IMAP-Konto hinzufügen*, E-Mail-Adresse eingeben – die Servereinstellungen bekannter Anbieter werden automatisch eingetragen. Mit **Verbindung testen** prüfen, dann speichern.
+*Konten & Einstellungen → IMAP-Konto hinzufügen*, E-Mail-Adresse eingeben – WomMail **sucht die Servereinstellungen automatisch** und trägt IMAP- und SMTP-Server, Ports, Verschlüsselung und Benutzernamen ein. Passwort eingeben, mit **Verbindung testen** prüfen, speichern.
+
+### So findet WomMail die Server
+
+Die Suche läuft in dieser Reihenfolge (wie bei Thunderbird) und hört beim ersten Treffer auf:
+
+| Schritt | Quelle | Was dabei gesendet wird |
+|---|---|---|
+| 1 | Eingebaute Anbieter-Datenbank (Thunderbird-ISPDB, ~960 Domains) und WomMails eigene Liste (z. B. IONOS, Vodafone) | nichts – offline |
+| 2 | Selbstauskunft des Anbieters (`autoconfig.<domain>` bzw. `<domain>/.well-known/autoconfig`) | E-Mail-Adresse an den eigenen Anbieter |
+| 3 | Aktuelle Online-Fassung der Datenbank (`autoconfig.thunderbird.net`) | nur die Domain |
+| 4 | MX-Eintrag der Domain – erkennt eigene Domains bei Strato, IONOS, Google, Microsoft 365 … | DNS-Abfrage |
+| 5 | Ausprobieren üblicher Namen (`imap.`, `mail.`, `smtp.` …) mit echter, verschlüsselter Verbindung | Verbindungsaufbau, keine Anmeldung |
+
+Unverschlüsselte Server werden nie automatisch eingetragen. Microsoft-Adressen und Domains bei Microsoft 365 werden erkannt – WomMail weist dann auf das *Outlook-Konto* hin. Die Suche lässt sich jederzeit mit **Server automatisch suchen** neu starten; von Hand eingetragene Server werden nicht überschrieben.
+
+Die Datenbank aktualisieren (vor einem neuen Release): `./tools/update-ispdb.sh`
 
 Hinweise zu Anbietern:
 - **GMX / WEB.DE:** In den Webmail-Einstellungen „POP3/IMAP-Abruf“ einschalten.
@@ -169,6 +192,7 @@ Benötigt das .NET 10 SDK (läuft auch auf dem Mac):
 Ergebnis: `dist/WomMail-Setup-x64.exe`, `dist/WomMail-Setup-arm64.exe`, `dist/Anleitung.html/.pdf` und `dist/WomMail-Paket.zip` (eigenständig, keine .NET-Installation auf dem Ziel-PC nötig).
 
 Projektaufbau:
+- `src/AutoConfig/ispdb/` – Anbieter-Datenbank für die Servererkennung (Thunderbird ISPDB, MPL-2.0)
 - `src/` – WPF-Anwendung (.NET 10) mit MailKit (IMAP/SMTP), MSAL (Microsoft-Anmeldung), WebView2 (Anzeige und PDF-Druck) und PDFsharp (Anhänge in PDF einbetten)
 - `setup/` – Installations- und Deinstallationsprogramm (.NET Framework 4.8, in Windows enthalten)
 - `installer/` – Quelle der bebilderten Anleitung

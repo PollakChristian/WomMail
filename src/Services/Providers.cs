@@ -24,7 +24,7 @@ public static class Providers
         ["web.de"] = WebDe,
         ["t-online.de"] = new("secureimap.t-online.de", 993, SecurityMode.Ssl, "securesmtp.t-online.de", 465, SecurityMode.Ssl,
             Hint: "T-Online benötigt das separate E-Mail-Passwort aus dem Kundencenter."),
-        ["gmail.com"] = Gmail, ["googlemail.com"] = Gmail,
+        ["gmail.com"] = Gmail, ["googlemail.com"] = Gmail, ["google.com"] = Gmail,
         ["icloud.com"] = ICloud, ["me.com"] = ICloud, ["mac.com"] = ICloud,
         ["yahoo.com"] = Yahoo, ["yahoo.de"] = Yahoo,
         ["freenet.de"] = new("mx.freenet.de", 993, SecurityMode.Ssl, "mx.freenet.de", 587, SecurityMode.StartTls),
@@ -33,39 +33,28 @@ public static class Providers
         ["aol.com"] = new("imap.aol.com", 993, SecurityMode.Ssl, "smtp.aol.com", 465, SecurityMode.Ssl),
         ["vodafone.de"] = new("imap.vodafonemail.de", 993, SecurityMode.Ssl, "smtp.vodafonemail.de", 587, SecurityMode.StartTls),
         ["arcor.de"] = new("imap.vodafonemail.de", 993, SecurityMode.Ssl, "smtp.vodafonemail.de", 587, SecurityMode.StartTls),
+        ["ionos.com"] = new("imap.ionos.de", 993, SecurityMode.Ssl, "smtp.ionos.de", 587, SecurityMode.StartTls),
         ["ionos.de"] = new("imap.ionos.de", 993, SecurityMode.Ssl, "smtp.ionos.de", 587, SecurityMode.StartTls),
         ["strato.de"] = new("imap.strato.de", 993, SecurityMode.Ssl, "smtp.strato.de", 465, SecurityMode.Ssl),
     };
 
     static readonly string[] MicrosoftDomains = { "outlook.com", "outlook.de", "hotmail.com", "hotmail.de", "live.com", "live.de", "msn.com" };
 
-    public static bool IsMicrosoft(string email) =>
-        MicrosoftDomains.Contains(Domain(email), StringComparer.OrdinalIgnoreCase);
+    public static bool IsMicrosoftDomain(string domain) =>
+        MicrosoftDomains.Contains(domain, StringComparer.OrdinalIgnoreCase);
 
-    static string Domain(string email)
-    {
-        var i = email.LastIndexOf('@');
-        return i < 0 ? "" : email[(i + 1)..].Trim().ToLowerInvariant();
-    }
+    public static bool IsMicrosoft(string email) => IsMicrosoftDomain(AutoConfig.Domain(email));
 
-    /// <summary>Füllt Server-Einstellungen aus. Gibt einen Hinweistext zurück (oder null).</summary>
-    public static string? Apply(MailAccount a)
-    {
-        var d = Domain(a.Email);
-        if (d == "") return null;
-        if (Known.TryGetValue(d, out var p))
-        {
-            a.ImapHost = p.Imap; a.ImapPort = p.ImapPort; a.ImapSecurity = p.ImapSec;
-            a.SmtpHost = p.Smtp; a.SmtpPort = p.SmtpPort; a.SmtpSecurity = p.SmtpSec;
-            a.SaveSentCopy = p.SaveSent;
-            return p.Hint;
-        }
-        if (IsMicrosoft(a.Email))
-            return "Dies ist eine Microsoft-Adresse – bitte als „Outlook-Konto“ hinzufügen.";
+    /// <summary>Eintrag aus WomMails eigener Liste (ergänzt die Anbieter-Datenbank, z. B. IONOS, Vodafone).</summary>
+    public static AutoConfigResult? Lookup(string domain, string email, string source) =>
+        Known.TryGetValue(domain, out var p)
+            ? new AutoConfigResult(new ServerSettings(p.Imap, p.ImapPort, p.ImapSec, email),
+                                   new ServerSettings(p.Smtp, p.SmtpPort, p.SmtpSec, email), domain, source)
+            : null;
 
-        // Eigene Domain: übliche Servernamen vorschlagen
-        a.ImapHost = "imap." + d; a.ImapPort = 993; a.ImapSecurity = SecurityMode.Ssl;
-        a.SmtpHost = "smtp." + d; a.SmtpPort = 587; a.SmtpSecurity = SecurityMode.StartTls;
-        return "Servernamen wurden geraten – bitte mit den Angaben Ihres Anbieters vergleichen.";
-    }
+    /// <summary>Wichtiger Hinweis zum Anbieter (z. B. App-Passwort nötig).</summary>
+    public static string? HintFor(string domain) => Known.TryGetValue(domain, out var p) ? p.Hint : null;
+
+    /// <summary>Manche Anbieter legen gesendete E-Mails selbst im Ordner „Gesendet“ ab (Gmail).</summary>
+    public static bool SaveSentFor(string domain) => !Known.TryGetValue(domain, out var p) || p.SaveSent;
 }

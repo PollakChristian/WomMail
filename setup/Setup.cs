@@ -754,7 +754,7 @@ namespace WomMailSetup
             Report(p, 35, "Programmdateien werden entfernt …");
             if (Info.IsSafeAppDir(dir)) Info.TryDeleteDir(dir);
             else
-                foreach (var f in new[] { Info.ExeName, Info.UninstallExe, Info.GuideFile })
+                foreach (var f in new[] { Info.ExeName, Info.UninstallExe, Info.GuideFile, "Lizenz.txt", "Lizenz-Anbieterdatenbank-MPL-2.0.txt" })
                     Info.TryDelete(Path.Combine(dir, f));
 
             Report(p, 65, "Zwischenspeicher wird geleert …");

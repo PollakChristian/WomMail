@@ -254,7 +254,7 @@
   <figure>
     <div class="mock setup">
       <div class="tbar"><img src="../src/Assets/logo-shield.png" alt="">WomMail installieren<div class="c"><span>–</span><span>✕</span></div></div>
-      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Installation · Version 1.4.2</span><small>CHRISTIAN POLLAK</small></div></div>
+      <div class="head"><img src="../src/Assets/logo-shield.png" alt=""><div><b>WomMail</b><span>Installation · Version 1.5.0</span><small>CHRISTIAN POLLAK</small></div></div>
       <div class="bodyx">
         <b class="t">Willkommen!</b>
         <p>Dieser Assistent installiert WomMail – Ihr einfaches Programm für E-Mail und Aufgaben. Es dauert nur wenige Sekunden, Administratorrechte sind nicht nötig.</p>
@@ -278,7 +278,7 @@
 
   <ol class="steps">
     <li><b>Kontoname</b> (z. B. „Privat“) und <b>Ihren Namen</b> eintragen – so sehen Empfänger den Absender.</li>
-    <li>Die <b>E-Mail-Adresse</b> eingeben. Bei bekannten Anbietern trägt WomMail die Servereinstellungen automatisch ein.</li>
+    <li>Die <b>E-Mail-Adresse</b> eingeben. WomMail <b>sucht die Servereinstellungen automatisch</b> und trägt sie ein – unter dem Feld steht dann z.&nbsp;B. „Gefunden: GMX Freemail“.</li>
     <li>Das <b>Passwort</b> eingeben (siehe Tabelle unten).</li>
     <li>Auf <span class="ui">Verbindung testen</span> klicken. Erscheint „Alles in Ordnung“, auf <span class="ui">Speichern</span> klicken.</li>
   </ol>
@@ -290,6 +290,7 @@
         <label>Kontoname</label><div class="f">Privat</div>
         <label>Ihr Name (so sehen Empfänger den Absender)</label><div class="f">Max Mustermann</div>
         <label>E-Mail-Adresse</label><div class="f">max.mustermann@gmx.de</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="btn" style="padding:3px 10px;font-size:12px">⌕ Server automatisch suchen</span><small style="color:var(--accent-d)">Gefunden: GMX Freemail (Anbieter-Datenbank).</small></div>
         <label>Passwort</label><div class="f focus">••••••••••</div>
         <div class="hint">ⓘ Bei GMX muss „POP3/IMAP-Abruf“ in den GMX-Einstellungen aktiviert sein.</div>
         <label>Posteingangsserver (IMAP) · Port · Verschlüsselung</label>
@@ -299,6 +300,10 @@
     </div>
     <figcaption>Ein GMX-Konto einrichten – Server und Ports werden automatisch ausgefüllt.</figcaption>
   </figure>
+
+  <h3>Wie findet WomMail die Server?</h3>
+  <p>WomMail kennt rund 960 E-Mail-Domains aus einer eingebauten Anbieter-Datenbank (dieselbe, die auch Thunderbird nutzt). Ist Ihre Adresse dort nicht dabei – etwa bei einer <b>eigenen Domain</b> wie <i>info@ihre-firma.de</i> –, fragt WomMail den Anbieter selbst, schaut nach, bei wem die Domain ihre E-Mails empfängt (z.&nbsp;B. Strato oder IONOS), und probiert zuletzt übliche Servernamen aus. Das dauert dann einige Sekunden.</p>
+  <div class="box tip"><strong>Nichts gefunden?</strong>Tragen Sie die Server von Hand ein – die Angaben finden Sie im Kundenbereich Ihres Anbieters (meist unter „IMAP“ oder „E-Mail-Programm einrichten“). Mit <span class="ui">Server automatisch suchen</span> können Sie die Suche jederzeit neu starten; von Hand eingetragene Server werden nicht überschrieben.</div>
 
   <h3>Besonderheiten der Anbieter</h3>
   <table>

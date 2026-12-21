@@ -50,6 +50,9 @@ for ARCH in $ARCHS; do
   "$DOTNET" publish src/WomMail.csproj -c Release -r "win-$ARCH" -o "$PAYLOAD" -p:DebugType=none -v quiet -nologo
   rm -f "$PAYLOAD"/*.xml
   cp "$WORK/uninstall/Deinstallieren.exe" dist/Anleitung.html "$PAYLOAD/"
+  # Lizenzhinweise (u. a. MPL-2.0 der mitgelieferten Anbieter-Datenbank)
+  cp LICENSE "$PAYLOAD/Lizenz.txt"
+  cp src/AutoConfig/ISPDB-LICENSE.txt "$PAYLOAD/Lizenz-Anbieterdatenbank-MPL-2.0.txt"
   [ -f outlook-client-id.txt ] && cp outlook-client-id.txt "$PAYLOAD/"
 
   "$DOTNET" build setup/WomMail.Setup.csproj -c Release -p:SetupMode=Install -p:Version="$VERSION" -p:PayloadDir="$PAYLOAD" \

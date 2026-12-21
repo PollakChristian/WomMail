@@ -63,6 +63,7 @@ public partial class AccountWindow : Window
         }
 
         Loaded += (_, _) => (outlook ? (UIElement)SignInBtn : EmailBox).Focus();
+        Closed += (_, _) => _detectCts?.Cancel();
     }
 
     static void SelectSec(System.Windows.Controls.ComboBox box, SecurityMode m) =>
@@ -71,27 +72,94 @@ public partial class AccountWindow : Window
     static SecurityMode SecOf(System.Windows.Controls.ComboBox box) =>
         box.SelectedIndex >= 0 ? SecOptions[box.SelectedIndex].Mode : SecurityMode.Ssl;
 
-    void EmailBox_LostFocus(object sender, RoutedEventArgs e)
+    // ------------------------------------------------------------ automatische Servererkennung
+
+    string? _detectedFor;          // für welche Adresse zuletzt gesucht wurde
+    string? _autoFilledHost;       // was die Erkennung eingetragen hat (nicht von Hand geändert)
+    CancellationTokenSource? _detectCts;
+
+    async void EmailBox_LostFocus(object sender, RoutedEventArgs e)
     {
         if (_acc.Kind != AccountKind.Imap) return;
         var email = EmailBox.Text.Trim();
-        if (string.IsNullOrEmpty(email)) return;
-
-        if (string.IsNullOrWhiteSpace(UserBox.Text)) UserBox.Text = email;
+        if (!email.Contains('@')) return;
         if (string.IsNullOrWhiteSpace(NameBox.Text)) NameBox.Text = email;
 
-        // Servereinstellungen nur vorschlagen, solange noch nichts eingetragen ist
-        if (!string.IsNullOrWhiteSpace(ImapHostBox.Text) && !Providers.IsMicrosoft(email)) return;
-        var tmp = new MailAccount { Email = email };
-        var hint = Providers.Apply(tmp);
-        if (!Providers.IsMicrosoft(email))
+        // Nur automatisch suchen, solange die Server leer sind oder von der Erkennung stammen
+        var untouched = string.IsNullOrWhiteSpace(ImapHostBox.Text) || ImapHostBox.Text == _autoFilledHost;
+        if (untouched && !string.Equals(_detectedFor, email, StringComparison.OrdinalIgnoreCase))
+            await DetectAsync(email);
+    }
+
+    async void Detect_Click(object sender, RoutedEventArgs e)
+    {
+        var email = EmailBox.Text.Trim();
+        if (!email.Contains('@'))
         {
-            ImapHostBox.Text = tmp.ImapHost; ImapPortBox.Text = tmp.ImapPort.ToString(); SelectSec(ImapSecBox, tmp.ImapSecurity);
-            SmtpHostBox.Text = tmp.SmtpHost; SmtpPortBox.Text = tmp.SmtpPort.ToString(); SelectSec(SmtpSecBox, tmp.SmtpSecurity);
-            SaveSentBox.IsChecked = tmp.SaveSentCopy;
+            SetDetect("Bitte zuerst die E-Mail-Adresse eingeben.", false);
+            EmailBox.Focus();
+            return;
         }
-        HintText.Text = hint ?? "";
-        HintBorder.Visibility = string.IsNullOrEmpty(hint) ? Visibility.Collapsed : Visibility.Visible;
+        await DetectAsync(email);
+    }
+
+    async Task DetectAsync(string email)
+    {
+        _detectCts?.Cancel();
+        var cts = _detectCts = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        _detectedFor = email;
+        DetectBtn.IsEnabled = false;
+        DetectBusy.Visibility = Visibility.Visible;
+        HintBorder.Visibility = Visibility.Collapsed;
+        SetDetect("Suche Servereinstellungen …", null);
+
+        AutoConfigResult? r = null;
+        try { r = await AutoConfig.FindAsync(email, new Progress<string>(t => SetDetect(t, null)), cts.Token); }
+        catch (OperationCanceledException) { if (cts != _detectCts) return; }
+        catch { }
+        finally
+        {
+            if (cts == _detectCts)
+            {
+                DetectBtn.IsEnabled = true;
+                DetectBusy.Visibility = Visibility.Collapsed;
+            }
+        }
+        if (cts != _detectCts) return; // inzwischen neue Suche gestartet
+
+        if (r == null)
+        {
+            SetDetect("Keine Servereinstellungen gefunden – bitte die Angaben Ihres Anbieters eintragen.", false);
+            return;
+        }
+        if (r.IsMicrosoft)
+        {
+            SetDetect("Microsoft-Postfach erkannt.", false);
+            ShowHint("Diese Adresse liegt bei Microsoft (Outlook.com / Microsoft 365). Bitte abbrechen und als „Outlook-Konto“ hinzufügen – " +
+                     "Microsoft erlaubt keine Anmeldung mit Passwort mehr.");
+            return;
+        }
+
+        ImapHostBox.Text = r.Imap!.Host; ImapPortBox.Text = r.Imap.Port.ToString(); SelectSec(ImapSecBox, r.Imap.Security);
+        SmtpHostBox.Text = r.Smtp!.Host; SmtpPortBox.Text = r.Smtp.Port.ToString(); SelectSec(SmtpSecBox, r.Smtp.Security);
+        UserBox.Text = r.Imap.UserName;
+        SaveSentBox.IsChecked = r.SaveSent;
+        _autoFilledHost = r.Imap.Host;
+
+        SetDetect($"Gefunden: {r.Provider} ({r.Source}).", true);
+        if (!string.IsNullOrEmpty(r.Hint)) ShowHint(r.Hint);
+    }
+
+    void SetDetect(string text, bool? ok)
+    {
+        DetectState.Text = text;
+        DetectState.Foreground = (Brush)FindResource(ok switch { true => "AccentDark", false => "Danger", _ => "InkSoft" });
+    }
+
+    void ShowHint(string text)
+    {
+        HintText.Text = text;
+        HintBorder.Visibility = Visibility.Visible;
     }
 
     /// <summary>Überträgt die Eingaben in das Konto. Gibt eine Fehlermeldung zurück oder null.</summary>
