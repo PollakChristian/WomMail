@@ -513,6 +513,19 @@
   </table>
   <div class="box tip"><strong>Aufgaben sichern</strong>Über <span class="ui">Datenordner öffnen</span> die Datei <b>tasks.json</b> z. B. auf einen USB-Stick kopieren.</div>
 
+  <h3 id="verbindungen">Mit wem verbindet sich WomMail?</h3>
+  <p>WomMail sendet keine Nutzungsdaten an den Hersteller. Diese Verbindungen baut es auf – alle direkt von Ihrem PC aus:</p>
+  <table>
+    <tr><th style="width:30%">Wohin</th><th style="width:28%">Wann</th><th>Was wird gesendet</th></tr>
+    <tr><td>Ihre E-Mail-Server bzw. Microsoft</td><td>beim Abrufen und Senden</td><td>Ihre Anmeldung und Ihre E-Mails – wie bei jedem E-Mail-Programm</td></tr>
+    <tr><td>Server Ihres E-Mail-Anbieters</td><td>nur beim Einrichten eines Kontos, wenn die Domain nicht in der eingebauten Anbieterliste steht</td><td>Ihre E-Mail-Adresse</td></tr>
+    <tr><td>Anbieter-Datenbank von Thunderbird (autoconfig.thunderbird.net, MZLA Technologies, USA)</td><td>ebenso, falls der Anbieter keine Auskunft gibt</td><td>nur der Teil Ihrer Adresse nach dem „@“</td></tr>
+    <tr><td>DNS und mögliche Mailserver der Domain</td><td>ebenso, als letzte Schritte</td><td>DNS-Abfrage bzw. Verbindungsaufbau ohne Anmeldung</td></tr>
+    <tr><td>VirusTotal (Google)</td><td>nur wenn eingerichtet, beim Prüfen eines Anhangs</td><td>nur ein Fingerabdruck (SHA-256) der Datei – die Datei selbst nur nach Ihrer ausdrücklichen Bestätigung</td></tr>
+    <tr><td>www.it-pollak.com</td><td>Suche nach Updates, höchstens einmal am Tag</td><td>nichts außer der technisch nötigen IP-Adresse</td></tr>
+  </table>
+  <p>Für die bekannten Anbieter (GMX, WEB.DE, T-Online, Gmail, Strato … – rund 960 Domains) findet WomMail die Server ganz ohne Internet. Bilder aus dem Internet in E-Mails werden nur auf Ihren Wunsch geladen.</p>
+
   <h3>Tastenkürzel</h3>
   <table>
     <tr><td><kbd>Strg</kbd>+<kbd>N</kbd></td><td>Neue E-Mail</td><td><kbd>F5</kbd></td><td>Aktualisieren</td></tr>
