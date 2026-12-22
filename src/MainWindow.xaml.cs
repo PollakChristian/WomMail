@@ -47,7 +47,7 @@ public partial class MainWindow : Window
     };
 
     static readonly Regex RemoteRx = new(@"(src|background)\s*=\s*[""']?\s*https?:|url\(\s*[""']?\s*https?:",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
 
     MailboxClient? Client => _folderNav?.Account is { } a && _clients.TryGetValue(a.Id, out var c) ? c : null;
 

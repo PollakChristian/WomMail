@@ -145,13 +145,15 @@ public static class Shell
 
 public static class TextUtil
 {
-    static readonly System.Text.RegularExpressions.Regex Drop = new(@"<(script|style|head)[^>]*>.*?</\1\s*>",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
-    static readonly System.Text.RegularExpressions.Regex Breaks = new(@"<\s*(br|/p|/div|/tr|/h\d|/li|/blockquote)\b[^>]*>",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-    static readonly System.Text.RegularExpressions.Regex Bullets = new(@"<\s*li\b[^>]*>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-    static readonly System.Text.RegularExpressions.Regex Tags = new(@"<[^>]+>");
-    static readonly System.Text.RegularExpressions.Regex Blank = new(@"\n[ \t]*\n([ \t]*\n)+");
+    // NonBacktracking: Laufzeit wächst nur linear – sonst könnte eine präparierte E-Mail das Programm einfrieren
+    const System.Text.RegularExpressions.RegexOptions Opt = System.Text.RegularExpressions.RegexOptions.IgnoreCase |
+        System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.NonBacktracking;
+    static readonly System.Text.RegularExpressions.Regex Drop = new(
+        @"<script[^>]*>.*?</script\s*>|<style[^>]*>.*?</style\s*>|<head[^>]*>.*?</head\s*>", Opt);
+    static readonly System.Text.RegularExpressions.Regex Breaks = new(@"<\s*(br|/p|/div|/tr|/h\d|/li|/blockquote)\b[^>]*>", Opt);
+    static readonly System.Text.RegularExpressions.Regex Bullets = new(@"<\s*li\b[^>]*>", Opt);
+    static readonly System.Text.RegularExpressions.Regex Tags = new(@"<[^>]+>", Opt);
+    static readonly System.Text.RegularExpressions.Regex Blank = new(@"\n[ \t]*\n([ \t]*\n)+", Opt);
 
     /// <summary>Einfache Umwandlung von HTML in lesbaren Text (für Antworten und Aufgaben).</summary>
     public static string HtmlToText(string html)
