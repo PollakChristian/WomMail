@@ -2,7 +2,12 @@
 
 Ein bewusst einfaches E-Mail- und Aufgabenprogramm für Windows 10/11 im Design von Christian Pollak.
 
-**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.5.1**
+**[⬇ Neueste Version herunterladen](../../releases/latest)** · aktuell **1.5.2**
+
+## Neu in Version 1.5.2
+
+- Sicherheitsverbesserungen bei der Anzeige von E-Mails und beim Umgang mit Anhängen, Bibliotheken aktualisiert
+- Ist die Aufgaben- oder Einstellungsdatei beschädigt, wird sie als Kopie (`.defekt`) aufgehoben
 
 ## Neu in Version 1.5.1
 
