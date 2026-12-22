@@ -26,13 +26,17 @@ public static class Storage
 
     public static T Load<T>(string file) where T : new()
     {
+        var path = Path.Combine(Dir, file);
         try
         {
-            var path = Path.Combine(Dir, file);
             if (File.Exists(path))
                 return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json) ?? new T();
         }
-        catch { /* beschädigte Datei -> mit leeren Daten starten */ }
+        catch
+        {
+            // beschädigte Datei -> mit leeren Daten starten, das Original aber aufheben (das nächste Speichern überschreibt es)
+            try { File.Copy(path, path + ".defekt", true); } catch { }
+        }
         return new T();
     }
 

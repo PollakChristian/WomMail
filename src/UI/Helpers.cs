@@ -76,6 +76,9 @@ public class AttachmentEntry
             name = e.ContentDisposition?.FileName ?? "Anhang";
 
         foreach (var ch in System.IO.Path.GetInvalidFileNameChars()) name = name.Replace(ch, '_');
+        // Windows ignoriert Punkte und Leerzeichen am Ende – sonst würde die Dateiendung nicht erkannt
+        name = name.Trim().TrimEnd('.', ' ');
+        if (name.Length == 0) name = "Anhang";
         return new AttachmentEntry { Name = name, Entity = e, Size = size };
     }
 

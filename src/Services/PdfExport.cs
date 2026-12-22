@@ -101,6 +101,7 @@ public static class PdfExport
         {
             var name = FileNames.Unique(a.Name, n => File.Exists(Path.Combine(folder, n)));
             a.SaveTo(Path.Combine(folder, name));
+            AttachmentSafety.MarkFromInternet(Path.Combine(folder, name));
         }
         return folder;
     }

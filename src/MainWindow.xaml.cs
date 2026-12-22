@@ -595,7 +595,7 @@ public partial class MainWindow : Window
                     e.Uri.StartsWith("about:", StringComparison.OrdinalIgnoreCase) ||
                     e.Uri == _tempViewUri) return;
                 e.Cancel = true;
-                OpenLink(e.Uri);
+                if (e.IsUserInitiated) OpenLink(e.Uri); // nur auf Klick, nie durch die E-Mail selbst
             };
             Web.CoreWebView2.NewWindowRequested += (_, e) =>
             {

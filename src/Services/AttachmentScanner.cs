@@ -24,7 +24,9 @@ public static class AttachmentSafety
         ".exe", ".com", ".scr", ".pif", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh",
         ".hta", ".msi", ".msp", ".msix", ".appx", ".appinstaller", ".lnk", ".url", ".jar", ".dll", ".cpl", ".reg", ".inf",
         ".scf", ".iso", ".img", ".vhd", ".vhdx", ".docm", ".dotm", ".xlsm", ".xltm", ".xlam", ".pptm", ".potm", ".ppam",
-        ".one", ".chm", ".application", ".gadget", ".settingcontent-ms"
+        ".one", ".chm", ".application", ".gadget", ".settingcontent-ms",
+        ".xll", ".wll", ".xla", ".ppa", ".msc", ".sct", ".wsc", ".rdp", ".msu", ".msixbundle", ".appxbundle", ".diagcab",
+        ".jnlp", ".vsto", ".library-ms", ".search-ms", ".ps1xml", ".ade", ".adp", ".mde", ".accde"
     };
 
     public static bool IsDangerousType(string fileName) => Dangerous.Contains(Path.GetExtension(fileName));
